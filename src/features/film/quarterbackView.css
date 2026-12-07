@@ -1,0 +1,15 @@
+.qb-view {
+  margin-top: 12px;
+  border-block: 1px solid #49635a;
+}
+
+.qb-view summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  color: #94e3cb;
+  font-weight: 600;
+}
+
+.qb-view figure { margin: 0 0 12px; }
+.qb-view figcaption { font-size: .9rem; }

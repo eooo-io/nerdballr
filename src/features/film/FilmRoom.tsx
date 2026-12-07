@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlayerToken } from '@/components/field/PlayerToken';
+import { QuarterbackView } from './QuarterbackView';
 import {
   ball,
   choices,
@@ -199,6 +200,7 @@ export function FilmRoom() {
           ))}
         </select>
       </label>
+      {t === freeze && <QuarterbackView positions={positions} />}
       <section aria-label="Replay controls">
         <button disabled={t >= limit} onClick={() => play(!playing)}>
           {playing ? 'Pause' : 'Play'}
