@@ -245,6 +245,7 @@ export function FilmRoom() {
           )}
         </section>
       )}
+      <Link to="/film-room/mesh">Read outside zone vs. play-action boot →</Link>
       </article>
   );
 }
