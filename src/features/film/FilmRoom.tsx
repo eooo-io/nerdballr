@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlayerToken } from '@/components/field/PlayerToken';
+import { QuarterbackView } from './QuarterbackView';
 import {
   ball,
   choices,
@@ -9,7 +10,6 @@ import {
   read,
   type Reaction,
 } from './replay';
-import { QuarterbackView } from './QuarterbackView';
 import './film.css';
 
 const roles = { QB: 'QB', H: 'WR', C: 'WR', CB: 'CB', S: 'S' } as const;
