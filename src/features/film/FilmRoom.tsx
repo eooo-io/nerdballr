@@ -9,6 +9,7 @@ import {
   read,
   type Reaction,
 } from './replay';
+import { QuarterbackView } from './QuarterbackView';
 import './film.css';
 
 const roles = { QB: 'QB', H: 'WR', C: 'WR', CB: 'CB', S: 'S' } as const;
@@ -185,6 +186,7 @@ export function FilmRoom() {
           ))}
         </select>
       </label>
+      {t === freeze && <QuarterbackView positions={positions} />}
       <section aria-label="Replay controls">
         <button disabled={t >= limit} onClick={() => play(!playing)}>
           {playing ? 'Pause' : 'Play'}
