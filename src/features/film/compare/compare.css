@@ -1,0 +1,35 @@
+.film.compare-reads {
+  max-width: 1120px;
+}
+.reads-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.reads-pair figcaption {
+  font-family: monospace;
+  font-weight: bold;
+}
+.reads-phone {
+  display: none;
+}
+.compare-reads [role='status'] p {
+  margin: 8px 0 14px;
+}
+@media (max-width: 700px) {
+  .reads-pair {
+    grid-template-columns: 1fr;
+  }
+  .reads-pair figure:not(.reads-visible) {
+    display: none;
+  }
+  .reads-phone {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reads-phone button {
+    user-select: none;
+    touch-action: manipulation;
+  }
+}
