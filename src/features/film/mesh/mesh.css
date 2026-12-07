@@ -1,0 +1,48 @@
+.mesh-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mesh-pair figure {
+  min-width: 0;
+  margin: 0;
+}
+.mesh-pair figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 600 14px monospace;
+}
+.mesh-pair figcaption strong {
+  color: #f9e7a1;
+}
+.mesh-pair svg {
+  display: block;
+  background: #173a2d;
+}
+.mesh fieldset {
+  width: 100%;
+}
+.mesh legend {
+  font-weight: bold;
+}
+.mesh fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-right: 14px;
+}
+.mesh-feedback {
+  border-top: 1px solid #55746b;
+  padding-top: 12px;
+}
+.mesh-feedback p {
+  width: 100%;
+}
+@media (max-width: 620px) {
+  .mesh-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

@@ -11,6 +11,7 @@ import { ReleaseDrill } from '@/features/film/release/ReleaseDrill';
 import { GeometryLabPage } from '@/features/geometry-lab/GeometryLabPage';
 import { PrimerPage } from '@/components/PrimerPage';
 import { GlossaryPage } from '@/components/GlossaryPage';
+import { MeshDrill } from '@/features/film/mesh/MeshDrill';
 import { MatchupPage } from '@/features/matchup/MatchupPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAuthStore } from '@/stores/authStore';
@@ -57,6 +58,7 @@ export function App() {
             <Route path="/geometry-lab" element={<GeometryLabPage />} />
             <Route path="/primer" element={<PrimerPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
+            <Route path="/film-room/mesh" element={<MeshDrill />} />
             <Route path="/matchup" element={<MatchupPage />} />
           </Route>
         </Routes>
