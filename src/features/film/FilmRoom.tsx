@@ -9,6 +9,7 @@ import {
   read,
   type Reaction,
 } from './replay';
+import { defenders, evidenceFeedback, type Defender } from './defenderEvidence';
 import './film.css';
 
 const roles = { QB: 'QB', H: 'WR', C: 'WR', CB: 'CB', S: 'S' } as const;
@@ -26,6 +27,7 @@ export function FilmRoom() {
   const [speed, rate] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.5 : 1);
   const [reaction, react] = useState<Reaction>('Drive');
   const [late, delay] = useState(false);
+  const [mark, setMark] = useState<Defender | null>(null);
   const [answer, choose] = useState('');
   const [focus, select] = useState<Player>('CB');
   const freeze = decision(late);
@@ -54,6 +56,7 @@ export function FilmRoom() {
   function reset(time = 0) {
     play(false);
     choose('');
+    setMark(null);
     seek(time);
   }
   return (
@@ -115,7 +118,10 @@ export function FilmRoom() {
         {Object.entries(roles).map(([key, role]) => {
           const id = key as Player;
           return (
-            <g key={id} onClick={() => select(id)}>
+            <g key={id} onClick={() => {
+              select(id);
+              if (t === freeze && !answer && (id === 'CB' || id === 'S')) setMark(id);
+            }}>
               {[3, 2, 1].map((i) => {
                 const p = players(Math.max(0, t - i * 100), reaction)[id];
                 return (
@@ -143,6 +149,14 @@ export function FilmRoom() {
             </g>
           );
         })}
+        {t >= freeze && mark && (
+          <g pointerEvents="none" aria-label={`Marked defender: ${defenders[mark]}`}>
+            <rect x={positions[mark].x - 18} y={positions[mark].y - 17}
+              width="36" height="34" rx="3" fill="none" stroke="#fff1bc" strokeWidth="2" />
+            <text x={positions[mark].x} y={positions[mark].y - 21} textAnchor="middle"
+              fontSize="10" fontWeight="bold" fill="#fff1bc">MARK</text>
+          </g>
+        )}
         <ellipse
           cx={football.x + 5}
           cy={football.y + 7}
@@ -232,6 +246,16 @@ export function FilmRoom() {
       {t >= freeze && (
         <section aria-label="Decision">
           <h2>Make the read</h2>
+          <fieldset className="w-full" disabled={!!answer}>
+            <legend>Which defender informed your read? (optional)</legend>
+            {(Object.entries(defenders) as [Defender, string][]).map(([id, name]) => (
+              <label key={id} className="inline-flex min-h-11 items-center gap-2 pr-4">
+                <input type="radio" name="evidence" checked={mark === id}
+                  onChange={() => { setMark(id); select(id); }} />
+                {name}
+              </label>
+            ))}
+          </fieldset>
           {choices.map((p) => (
             <button disabled={!!answer} key={p} onClick={() => choose(p)}>
               {p}
@@ -241,6 +265,7 @@ export function FilmRoom() {
             <p role="status">
               {answer === result.pick ? 'Correct.' : `You chose “${answer}”.`}{' '}
               {result.why}
+              {mark && <span className="block">{evidenceFeedback(mark, reaction, late)}</span>}
             </p>
           )}
         </section>
