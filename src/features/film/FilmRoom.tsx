@@ -211,6 +211,7 @@ export function FilmRoom() {
           seek(Math.min(limit, Number(e.target.value)));
         }}
       />
+      <Link to="/film-room/release">Practice throw timing →</Link>
       <div className="markers">
         {[
           [0, 'Snap'],

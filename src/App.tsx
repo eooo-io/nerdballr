@@ -6,6 +6,7 @@ import { LoginPage } from '@/components/LoginPage';
 import { HomePage } from '@/components/HomePage';
 import { LessonPage } from '@/features/lesson/LessonPage';
 import { ComparePage } from '@/features/compare/ComparePage';
+import { ReleaseDrill } from '@/features/film/release/ReleaseDrill';
 import { GeometryLabPage } from '@/features/geometry-lab/GeometryLabPage';
 import { PrimerPage } from '@/components/PrimerPage';
 import { GlossaryPage } from '@/components/GlossaryPage';
@@ -50,6 +51,7 @@ export function App() {
             <Route path="/lesson/:slug" element={<LessonPage />} />
             <Route path="/film-room" element={<FilmRoom />} />
             <Route path="/compare" element={<ComparePage />} />
+            <Route path="/film-room/release" element={<ReleaseDrill />} />
             <Route path="/geometry-lab" element={<GeometryLabPage />} />
             <Route path="/primer" element={<PrimerPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />

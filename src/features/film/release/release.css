@@ -1,0 +1,28 @@
+.release-drill .release-action {
+  background: #bceada;
+  color: #112620;
+  font-weight: 700;
+}
+.release-clock,
+.release-result dd {
+  font: 600 1rem monospace;
+  font-variant-numeric: tabular-nums;
+}
+.release-result {
+  padding: 16px;
+  border-left: 3px solid #94e3cb;
+  background: #172c2c;
+}
+.release-result h2 {
+  margin-bottom: 4px;
+}
+.release-result dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.release-result dt {
+  font-size: 0.8rem;
+  color: #c3d4ce;
+}
