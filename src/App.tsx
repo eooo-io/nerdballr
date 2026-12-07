@@ -1,3 +1,4 @@
+import { FilmRoom } from "@/features/film/FilmRoom";
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
@@ -47,6 +48,7 @@ export function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/lesson/:slug" element={<LessonPage />} />
+            <Route path="/film-room" element={<FilmRoom />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/geometry-lab" element={<GeometryLabPage />} />
             <Route path="/primer" element={<PrimerPage />} />

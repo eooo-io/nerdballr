@@ -106,6 +106,7 @@ export function HomePage() {
           <span className="home-subtitle">Football Field Intelligence System</span>
         </div>
         <nav className="home-nav">
+          <Link to="/film-room" className="home-nav-link">Film Room</Link>
           <Link to="/compare" className="home-nav-link">Compare</Link>
           <Link to="/geometry-lab" className="home-nav-link">Geometry Lab</Link>
           <Link to="/matchup" className="home-nav-link">Matchup</Link>
