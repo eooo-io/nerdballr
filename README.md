@@ -162,3 +162,5 @@ Every player role maps to a consistent visual token that never changes across co
 ## License
 
 [MIT](LICENSE)
+
+Refresh existing seeded concepts after updating with `php artisan db:seed --class=ConceptSeeder`. The seeder upserts by slug and preserves the database.

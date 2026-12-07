@@ -764,7 +764,7 @@ class ConceptSeeder extends Seeder
             'difficulty' => 'intermediate',
             'layers' => [1, 2],
             'description' => 'High-low concept: hitch underneath with a corner route over the top — attacks the CB in Cover 2/3.',
-            'explanation' => "The Smash concept is a two-man high-low read on the cornerback. The outside receiver runs a hitch (5-6 yards), while the slot receiver runs a corner route (12-15 yards) over the top.\n\nAgainst Cover 2, the cornerback must choose: jump the hitch (leaving the corner route open deep) or stay deep with the corner route (leaving the hitch open underneath). Either way, one receiver is open.\n\nAgainst Cover 3, the corner route attacks the seam between the CB's deep third and the safety's deep third. The hitch remains the checkdown.\n\nSmash is the quintessential zone-coverage beater and is a staple of every playbook.",
+            'explanation' => "The Smash concept is a two-man high-low read on the cornerback. The outside receiver runs a hitch (5-6 yards), while the slot receiver runs a corner route (12-15 yards) over the top.\n\nAgainst Cover 2, read the flat corner first. If he sinks, look underneath for the hitch. If he drives downhill, check the corner route before the deep safety arrives. A late read can leave neither throw clean.\n\nAgainst Cover 3, the corner route attacks the seam between the CB's deep third and the safety's deep third. The hitch remains the checkdown.\n\nSmash is the quintessential zone-coverage beater and is a staple of every playbook.",
             'roster' => $this->offenseRoster(),
             'phases' => [
                 $this->phase(0, 'Pre-snap', 'Shotgun with paired receivers', 1000, [
@@ -791,7 +791,7 @@ class ConceptSeeder extends Seeder
             ],
             'counters' => ['cover-one', 'cover-four'],
             'related' => ['four-verticals', 'slant-flat'],
-            'ai_context' => "Smash: High-low concept on the cornerback. Outside WR runs hitch (5-6 yards), slot WR runs corner route (12-15 yards). CB must choose: play hitch or corner — one is always open. Primary Cover 2 beater (CB in flat can't cover both). Also attacks Cover 3 seam between CB deep third and safety. QB reads CB's depth to determine throw.",
+            'ai_context' => "Smash: High-low concept on the cornerback. Outside WR runs hitch (5-6 yards), slot WR runs corner route (12-15 yards). In the authored Cover 2 look, key the flat CB first. A sinking CB gives room for the hitch. When he drives, verify the corner window against the deep safety. Late timing can close both throws. Also attacks Cover 3 seam between CB deep third and safety. QB reads CB's depth to determine throw.",
         ];
     }
 
