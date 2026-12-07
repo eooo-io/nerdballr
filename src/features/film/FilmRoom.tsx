@@ -59,6 +59,7 @@ export function FilmRoom() {
   return (
     <article className="film">
       <Link to="/">← Concept library</Link>
+      <p><Link to="/film-room/compare-reads">Compare Smash replays →</Link></p>
       <header>
         <small>NERDBALLR / FILM ROOM</small>
         <h1>Smash vs. Cover 2</h1>
