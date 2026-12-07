@@ -1,11 +1,11 @@
 import { FilmRoom } from "@/features/film/FilmRoom";
+import { CompareReads } from '@/features/film/compare/CompareReads';
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { LoginPage } from '@/components/LoginPage';
 import { HomePage } from '@/components/HomePage';
 import { LessonPage } from '@/features/lesson/LessonPage';
-import { CompareReads } from '@/features/film/compare/CompareReads';
 import { ComparePage } from '@/features/compare/ComparePage';
 import { GeometryLabPage } from '@/features/geometry-lab/GeometryLabPage';
 import { PrimerPage } from '@/components/PrimerPage';
