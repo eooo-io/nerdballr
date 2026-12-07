@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { players, ball, choices, read, decision } from '../../src/features/film/replay.ts';
+import {
+  players,
+  ball,
+  choices,
+  read,
+  decision,
+} from '../../src/features/film/replay.ts';
 
 test('only the flat corner changes across replays', () => {
   assert.deepEqual(players(0, 'Drive'), players(0, 'Sink'));
@@ -13,12 +19,20 @@ test('only the flat corner changes across replays', () => {
 });
 test('ball follows the authored read and stays with the QB on a hold', () => {
   for (const [reaction, late, choice, receiver] of [
-    ['Drive', false, 1, 'C'], ['Drive', true, 2, 'QB'],
-    ['Sink', false, 0, 'H'], ['Sink', true, 0, 'H']
+    ['Drive', false, 1, 'C'],
+    ['Drive', true, 2, 'QB'],
+    ['Sink', false, 0, 'H'],
+    ['Sink', true, 0, 'H'],
   ]) {
     const release = decision(late);
     assert.equal(read(reaction, late).pick, choices[choice]);
-    assert.deepEqual(ball(release, reaction, late), players(release, reaction).QB);
-    assert.deepEqual(ball(release+500, reaction, late), players(release+500, reaction)[receiver]);
+    assert.deepEqual(
+      ball(release, reaction, late),
+      players(release, reaction).QB,
+    );
+    assert.deepEqual(
+      ball(release + 500, reaction, late),
+      players(release + 500, reaction)[receiver],
+    );
   }
 });
