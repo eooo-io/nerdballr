@@ -1,0 +1,77 @@
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#openBook{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#172522;border-color:#365348}
+#openBook small,#kind,h3,#feedback{color:#caff66}
+#match{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pair,.distance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.distance{grid-column:1/-1}
+.distance label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.distance select{margin:0}
+#situation{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#0b1718e8;color:#ffe46a;border:1px solid #ffe46a55;border-radius:10px;padding:8px;font:bold 13px monospace;pointer-events:none;white-space:nowrap}
+#notice{grid-column:1/-1;color:#ffe46a;font-size:12px}
+#notice:empty{display:none}
+#library{background:#101b20;color:#eff8f6;padding:0 18px 22px;width:min(94vw,620px);max-height:88svh;border:1px solid #39524f;border-radius:18px;overscroll-behavior:contain}
+#library::backdrop{background:#030b0ed9}
+#library>.row:first-child{position:sticky;top:0;background:#101b20;justify-content:space-between;border-bottom:1px solid #314448}
+#library p,.list span{color:#b5c8cb;font-size:13px;line-height:1.55}
+#library h2{font-size:21px}
+#library h3{font:bold 12px monospace;text-transform:uppercase;letter-spacing:1px;margin:21px 0 10px}
+#nickname{background:#071115;color:white;font-size:16px;border:1px solid #466259;border-radius:10px;padding:8px}
+#saveMatch button{background:#caff66;color:#142113}
+#closeBook,.list button+button{font-size:20px;min-width:44px}
+.list>div{display:flex;gap:6px;margin:6px 0}
+.list button{height:auto;min-height:44px;padding:11px}
+.list button:first-child{text-align:left;flex:1;overflow-wrap:anywhere}
+.list span{display:block;font-weight:400;margin-top:3px}
+#feedback{font-size:13px}
+@media(min-width:1000px) and (min-height:521px){
+ body{max-width:1960px;padding-inline:2vw;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,24vw,415px);grid-template-rows:74px auto auto auto auto auto 1fr;column-gap:22px}
+ header{grid-column:1/-1}
+ section{grid-area:2/1/8/2;align-self:start;position:sticky;top:10px}
+ canvas{height:clamp(530px,calc(100svh - 110px),1100px)}
+ #controls,nav,body>.row,footer,#coach{grid-column:2}
+ #controls{grid-template-columns:1fr;gap:15px}
+ nav{display:grid;grid-template-columns:1fr 1fr;margin:8px 0}
+ nav button:last-child{margin:0}
+ #coach{margin-top:20px}
+ footer{display:block;font-size:15px}
+ footer small{display:block;margin-bottom:8px}
+ #player{height:48px}
+ #report{font-size:16px;line-height:1.6}
+}
+@media(max-width:999px) and (min-height:521px){
+ #controls{gap:7px}
+ #controls select{font-size:14px;padding:0 4px;margin-top:4px}
+ #controls .distance select{margin:0}
+ #controls label{font-size:10px;letter-spacing:0}
+ canvas{height:clamp(282px,calc(100svh - 487px),54svh)}
+ header{height:45px;margin-bottom:7px}
+}
+@media(max-width:640px) and (min-height:521px){
+ #controls{grid-template-columns:minmax(0,1fr)}
+ #controls .pair label{display:grid;grid-template-columns:1fr;gap:0}
+ #controls select{font-size:15px}
+ .distance{gap:7px}
+ #controls .distance label{gap:4px}
+}
+@media(max-width:420px){#situation{top:64px}}
+@media(orientation:landscape) and (max-height:520px){
+ body{grid-template-columns:minmax(0,1fr) 315px;grid-template-rows:auto auto 44px 44px auto;align-content:start}
+ #controls{grid-template-columns:1fr;gap:4px}
+ #controls select{font-size:12px}
+ #controls label{font-size:10px;letter-spacing:0}
+ #controls .distance label{gap:4px}
+ nav{display:flex;flex-wrap:nowrap;gap:3px}
+ nav button{font-size:11px;padding:0 3px}
+ #player{margin-top:0}
+ #situation{top:65px}
+ section{position:sticky;top:4px;align-self:start}
+}
+@media(max-width:640px) and (min-height:521px){
+ #controls .pair label{display:block}
+ #controls .pair select{display:block}
+ #situation{font-size:11px;padding:8px 4px}
+ canvas{height:clamp(270px,calc(100svh - 522px),54svh)}
+}
+@media(min-width:1000px) and (min-height:521px){
+ #coach.active+footer{display:block}
+}

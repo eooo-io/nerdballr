@@ -1,0 +1,35 @@
+#guide{position:absolute;top:9px;left:9px;z-index:2;font-size:13px;color:#c5d2d3}
+#guide[open]{bottom:9px;width:min(410px,calc(100% - 18px));display:flex;flex-direction:column}
+#guide summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;background:#071713f5;color:#f2f6fa;font-weight:650;border:1px solid #ffffff36;border-radius:12px;padding:0 12px;height:46px;flex:none;width:max-content;touch-action:manipulation}
+#guide summary::-webkit-details-marker{display:none}
+#guide summary:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid #caff66;border-width:0 2px 2px 0;margin-top:-3px}
+#guide[open] summary:after{transform:rotate(225deg);margin-top:4px}
+#guide::details-content{flex:1;min-height:0;display:flex;flex-direction:column}
+.sheet{height:calc(100% - 51px);min-height:0;background:#0d191e;border:1px solid #365059;border-radius:12px;box-shadow:0 8px 22px #0006;display:flex;flex-direction:column;margin-top:5px;overflow:hidden}
+.choices{display:flex;padding:5px;gap:4px;border-bottom:1px solid #293b40}
+.choices button{flex:1;background:none;border-color:transparent;font-size:13px}
+.choices [aria-pressed=true]{color:#caff66;background:#243421;border-color:#587538}
+.choices [aria-controls=defense][aria-pressed=true]{color:#ffac8c;background:#39261f;border-color:#83503a}
+.entries{overflow:auto;overscroll-behavior:contain;padding:0 13px;line-height:1.45;font-size:14px}
+.entries dl{display:grid;grid-template-columns:45px 1fr;margin:0}
+.entries dt,.entries dd{margin:0;border-top:1px solid #293b40;padding:10px 0}
+.entries dt{font:bold 15px/1.45 monospace;color:#caff66}
+#defense dt{color:#ffac8c}
+.entries strong{display:block;color:white}
+.routes{display:grid;gap:6px;font:600 13px/1.4 system-ui;margin-top:7px}
+@media(max-width:350px){#guide summary{font-size:11px;padding:0 5px}}
+@supports selector(details::details-content){#guide .sheet{height:auto;flex:1}}
+#coach{margin-top:10px;--team:#caff66}
+#coach.defender{--team:#ffac8c}
+#player{margin:0;min-width:0;font:600 14px system-ui;color:var(--team);background:#122124;border-color:#385453}
+#dismiss{width:44px;font-size:22px;display:none}
+#coach.active #dismiss{display:block}
+#report{padding:9px 12px;color:#e3eeee;background:#122124;border-left:3px solid var(--team);font:14px/1.4 system-ui;margin-top:5px;border-radius:4px 8px 8px 4px}
+#coach.active+footer{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ body{grid-template-rows:auto auto 44px 44px auto}
+ section{grid-row:1/6;align-self:start;position:sticky;top:4px}
+ #coach{margin:0}
+ #player,#report{font-size:12px}
+ #report{padding:5px 8px}
+}

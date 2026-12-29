@@ -1,0 +1,95 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="guide.css"><title>NerdBallr • Play Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1250px;background:#0b1115;color:#f2f6fa;font:15px system-ui;padding:0 16px 25px}header,.row,nav,footer{display:flex;align-items:center;gap:8px}header{height:64px;border-bottom:1px solid #293237;margin-bottom:16px}b{font:bold italic 25px Arial;letter-spacing:-1.4px}i,.on,#time{color:#caff66}small,label,header span{font: bold 11px monospace;letter-spacing:1px;color:#99acae}header span,nav button:last-child,#speed{margin-left:auto}button,select{background:#19242a;border:1px solid #344249;color:white;border-radius:10px;font:600 14px system-ui;padding:0 12px;height:44px;cursor:pointer}select{width:100%;margin-top:7px;letter-spacing:0}label{flex:1;min-width:0}label:first-child{flex:1.35}nav{padding:10px 0}nav button{font-size:13px}.on{background:#243421;border-color:#587538}canvas{width:100%;height:clamp(340px,51svh,700px);display:block;touch-action:none;cursor:grab}section{border:1px solid #35504c;border-radius:17px;overflow:hidden;background:#102723;position:relative}aside{position:absolute;bottom:10px;left:12px;background:#071713de;padding:7px 10px;border-radius:7px;font:11px monospace;pointer-events:none}em{color:#ff9974;font-style:normal}input{flex:1;min-width:40px;accent-color:#caff66;height:34px}#go{background:#caff66;color:#142113;width:112px;font-weight:800}#time{font:13px monospace}footer{margin-top:18px;border-top:1px solid #293237;padding-top:14px;line-height:1.5;color:#c5d2d3}footer small{color:#caff66;white-space:nowrap;margin-right:10px}svg{vertical-align:middle}button:hover{border-color:#caff66}@media(max-width:600px){body{padding:0 10px 20px}header{height:51px;margin-bottom:12px}select,button{padding:0 6px;font-size:12px}nav button{font-size:12px;flex:auto}label{letter-spacing:0;font-size:10px}footer{font-size:13px}canvas{height:48svh}}@media(orientation:landscape) and (max-height:520px){header,footer{display:none}body{display:grid;grid-template-columns:1fr 250px;gap:6px;padding:5px}section{grid-area:1/1/6/2}canvas{height:94svh}body>.row:first-of-type,nav{flex-wrap:wrap}label:first-child{flex-basis:100%}nav button{flex:auto}}
+</style>
+<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 08</span></header>
+<div id="controls">
+<button id="openBook"><small>SCENARIOS &nbsp; ›</small><span id="match"></span></button>
+<div class="pair"><label>FORMATION<select id="f"></select></label><label>PLAY <span id="kind"></span><select id="p"></select></label></div>
+<div class="pair"><label>PERSONNEL<select id="front"></select></label><label>DEFENSE<select id="d"></select></label></div>
+<div class="distance"><label>DOWN<select id="down"></select></label><label>TO GO<select id="yards"></select></label></div>
+<div id="notice" role="status"></div>
+</div>
+<dialog id="library" aria-label="Scenario library">
+<div class="row"><h2>Scenarios</h2><button id="closeBook" aria-label="Close scenarios">×</button></div>
+<p>Choose a matchup or save the current setup on this device. The yellow line marks the first down.</p>
+<form class="row" id="saveMatch"><input id="nickname" aria-label="Scenario name" placeholder="Name this matchup" maxlength="48"><button>Save setup</button></form>
+<div id="feedback" role="status"></div>
+<h3 id="savedTitle">My matchups</h3><div id="saved" class="list"></div>
+<h3>Practice scenarios</h3><div id="presets" class="list"></div>
+</dialog>
+<nav><button class=on id=r>Routes</button><button id=v>Overhead</button><button id=m>Mirror view</button><button id=h>Reset view</button></nav>
+<section><div id="situation"></div><canvas id=c aria-label="Football play. Drag to orbit and tilt. Pinch to zoom. Move two fingers to pan."></canvas><div class="zoom" role="group" aria-label="Field zoom"><button id="minus" aria-label="Zoom out">−</button><button id="scale" aria-label="Reset zoom and pan">100%</button><button id="plus" aria-label="Zoom in">+</button></div><aside><i>●</i> Offense &nbsp; <em>●</em> Defense &nbsp; <strong id=flight></strong></aside><details id="guide">
+<summary>Quick reference</summary>
+<div class="sheet">
+<div class="choices" role="group" aria-label="Reference sections">
+<button aria-pressed="true" aria-controls="legend">Legend</button>
+<button aria-pressed="false" aria-controls="offense">Offense</button>
+<button aria-pressed="false" aria-controls="defense">Defense</button>
+</div>
+<div class="entries" tabindex="0" aria-label="Reference entries">
+<div id="legend">
+<p>Follow the gold ball through a pass, handoff, pitch or keeper. The dashed yellow line marks the first down.</p><p id="focus"></p>
+<dl>
+<dt style="color:#caff66">●</dt><dd><strong>Offense</strong> The team with the ball. Look for lime jerseys and green labels.</dd>
+<dt style="color:#ff9974">●</dt><dd><strong>Defense</strong> Orange jerseys mark the players trying to stop the play.</dd>
+<dt style="color:#63cffd">━━</dt><dd><strong>Line of scrimmage</strong> The blue line marks where the ball starts.</dd>
+<dt style="color:#ffdb62">➜</dt><dd><strong>Route arrows</strong> Each color traces one player’s planned path. Tap Routes to hide or show them.
+<div class="routes"><span style="color:#b5efec">➜ X · Split end</span><span style="color:#f5fbff">➜ Z · Flanker</span><span style="color:#ffdb62">➜ Y · Tight end (TE) / inside receiver</span><span style="color:#caff66">➜ H · Slot / hybrid receiver</span><span style="color:#78dfff">➜ RB · Running back</span></div></dd>
+<dt style="color:#ffdc76">◖◗</dt><dd><strong>Ball and trail</strong> Gold tracks the football. “Pass → Y” means the throw is heading to Y.</dd>
+<dt>40</dt><dd><strong>Yard markers</strong> The long white lines are five yards apart. Short ticks mark individual yards.</dd>
+</dl></div>
+<div id="offense" hidden>
+<p>Left and right are from the offense’s point of view. Receiver letters identify roles in a playbook. Their meanings can vary by team.</p>
+<dl>
+<dt>QB</dt><dd><strong>Quarterback</strong> Takes the snap, then throws, hands off or runs.</dd>
+<dt>RB</dt><dd><strong>Running back</strong> Carries the ball, blocks or runs a receiving route.</dd>
+<dt>X</dt><dd><strong>Split end</strong> The outside receiver who usually lines up on the line of scrimmage. Watch X cut inside on Slants.</dd>
+<dt>Z</dt><dd><strong>Flanker</strong> The outside receiver opposite X. Traditionally starts a step off the line, though this lab shows Z on the line. On Flood, Z runs deep to draw coverage away from Y.</dd>
+<dt>Y</dt><dd><strong>Tight end (TE) / inside receiver</strong> Traditionally lines up beside a tackle. Y can also split out inside Z. On Flood, Y breaks toward the sideline for the catch.</dd>
+<dt>H</dt><dd><strong>Slot / hybrid receiver</strong> Starts inside a wide receiver. On Verts, H runs upfield for the deep pass.</dd>
+<dt>FB</dt><dd><strong>Fullback</strong> Lines up ahead of the back in I sets to lead a run or release on a route.</dd><dt>C</dt><dd><strong>Center</strong> Snaps the ball to the QB and blocks in the middle.</dd>
+<dt>LG<br>RG</dt><dd><strong>Left and right guards</strong> Line up next to the center and stop rushers coming through the middle.</dd>
+<dt>LT<br>RT</dt><dd><strong>Left and right tackles</strong> Protect the QB from rushers coming around the ends of the line.</dd>
+</dl></div>
+<div id="defense" hidden>
+<p id="shell"></p>
+<dl>
+<dt>NT</dt><dd><strong>Nose tackle</strong> Lines up over the center in a three-man front.</dd>
+<dt>ILB</dt><dd><strong>Inside linebacker</strong> Reads the run between the tackles and covers inside routes.</dd>
+<dt>OLB</dt><dd><strong>Outside linebacker</strong> Sets the edge, rushes or drops into coverage.</dd>
+<dt>SLB</dt><dd><strong>Strongside linebacker</strong> Plays toward the formation’s strength.</dd>
+<dt>DB</dt><dd><strong>Defensive back</strong> The extra coverage player in a dime package.</dd><dt>DE</dt><dd><strong>Defensive end</strong> Rushes the QB from the outside edge of the line.</dd>
+<dt>DT</dt><dd><strong>Defensive tackle</strong> Attacks the middle of the offensive line to pressure the QB.</dd>
+<dt>MLB</dt><dd><strong>Middle linebacker</strong> Reads the play behind the line and covers inside routes.</dd>
+<dt>WLB</dt><dd><strong>Weakside linebacker</strong> Plays away from the offense’s strength and can cover a back or a short zone.</dd>
+<dt>CB</dt><dd><strong>Cornerback</strong> Lines up across from a wide receiver. Compare how deep the corners drop in Cover 2 and Cover 3.</dd>
+<dt>NB</dt><dd><strong>Nickelback</strong> The fifth defensive back. Watch the nickelback follow Y in Man free.</dd>
+<dt>FS</dt><dd><strong>Free safety</strong> Guards the deep middle in Cover 3 and Man free.</dd>
+<dt>SS</dt><dd><strong>Strong safety</strong> Shares deep coverage in Cover 2 and moves underneath in Cover 3.</dd>
+</dl></div>
+</div></div></details>
+</section>
+<div class=row><output id=time>0.00</output><input type=range id=s min=0 max=400 value=0 aria-label="Time after snap"><small>4.00 s</small></div>
+<div class=row><button id=back aria-label="Rewind to snap">↺ Reset</button><button id=go>▶ Snap</button><button id=speed>1× speed</button></div>
+<div id="coach">
+<div class="row"><select id="player" aria-label="Player assignment"><option value="-1">Tap a player or choose an assignment</option></select><button id="dismiss" aria-label="Clear player selection">×</button></div>
+<div id="report" aria-live="polite" hidden></div></div>
+<footer><small>KEY READ</small><span id=note></span></footer>
+
+<style>
+body{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+button,select{touch-action:manipulation}
+input{height:44px;margin:0}
+aside{display:flex;align-items:center;gap:7px;right:12px}
+#flight{margin-left:auto;color:#ffdc76;font-weight:bold}
+.zoom{display:flex;position:absolute;top:9px;right:9px;background:#071713ed;border:1px solid #ffffff36;border-radius:12px;overflow:hidden}.zoom button{background:none;border:0;border-radius:0;font:500 22px system-ui;width:44px;padding:0}.zoom button:active{background:#ffffff24}.zoom button:disabled{opacity:.35}#scale{font:700 12px monospace;width:50px;color:#caff66;border-inline:1px solid #ffffff22}
+@media(max-width:600px){select{font-size:16px;padding:0 3px}label:first-child{flex:1.16}canvas{height:clamp(265px,calc(100svh - 423px),52svh)}}
+@media(orientation:landscape) and (max-height:520px){
+body{grid-template-columns:minmax(0,1fr) 288px;grid-template-rows:auto auto 44px 44px auto;align-content:center;min-height:100svh;padding-block:4px;gap:4px 10px}
+section{grid-area:1/1/6/2;align-self:start}canvas{height:calc(100svh - 12px)}
+nav button:last-child{margin:0}nav{display:grid;grid-template-columns:1fr 1fr;padding:0;gap:4px}
+button,select{padding:0 5px}#go{width:auto;flex:1}body>.row:first-of-type{gap:4px}select{margin-top:2px}
+}
+</style>
+<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><script src="scenarios.js"></script></html>
