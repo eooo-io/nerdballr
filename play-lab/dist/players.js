@@ -178,7 +178,7 @@ function drawOffense(players,size,occupied){
  g.font='bold 11px system-ui'
  for(const {x,y,n,i} of players.filter(q=>q.i>=5&&q.i<=10).sort((a,b)=>a.i-b.i)){
    if(x<0||x>W||y<0||y>H)continue
-   const label=receiverNames[n]?n+' · '+receiverNames[n]:n
+   const label=metricLabel(i,receiverNames[n]?n+' · '+receiverNames[n]:n)
    const w=Math.ceil(g.measureText(label).width/2)+5
    const foot=y+size*.3
    let best=Infinity,tag

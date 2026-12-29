@@ -126,9 +126,11 @@ function setup(){
      if(codes[j]==='mesh'&&H[0]>0)routes.mesh=[[2,4],[17,4]]
      const jobs={go:'Run straight upfield to stretch the deep coverage.',seam:'Attack the deep lane between the inside and outside defenders.',sail:'Push upfield and break toward the sideline above the flat route.',flat:'Widen quickly into the short area by the sideline.',swing:'Swing outside as a short outlet.',slant:'Cut inside after four yards and cross the defender’s face.',out:'Push nine yards upfield, then cut toward the sideline.',quick:'Break toward the sideline after five yards.',cross:'Cross the field at five yards underneath the deeper routes.',mesh:'Pass just underneath Y on the shallow crossing route.',stick:'Stop at six yards and turn toward the quarterback.',corner:'Angle toward the deep corner over the short route.',hitch:'Stop short and come back to the ball.',curl:'Drive upfield, then curl back inside.',post:'Cut toward the center of the field behind the safeties.',wheel:'Swing outside, then turn up the sideline.',over:'Cross behind the linebackers at increasing depth.',dig:'Run twelve yards, then cut across the middle.',screen:'Slip outside, catch the short pass and follow the released blockers.',block:'Stay in to protect the edge during the fake.',fake:'Sell the handoff and press upfield without the ball.'}
      const code=codes[j],name=['X','Z','Y','H','RB'][j]
+     // Exclude the protector and fake handoff from throw options.
      if(j===3&&F.includes('I')&&code==='flat')routes.flat=[[5,-2],[15,3]]
      if(code==='screen')routes.screen=[[-5,-4],[-10,-2],[-16,11]]
      add(j===3&&F.includes('I')?'FB':name,[start,...routes[code]],jobs[code]+(call[0]===6+j?' You’re the target.':''),6.6,code==='fake'?[0,.86]:null)
+     paths.at(-1).blocking=code==='block'||code==='fake'
    }
  }
  const strength=front.value.startsWith('Base')?7:front.value.startsWith('Dime')?5:6
@@ -185,7 +187,9 @@ function setup(){
      job=job.split('.')[0]+'. Once you read the run, '+(j>=5?'take a deep angle to prevent a breakaway.':j<2?'close from outside and force the runner inside.':'pursue the ball and fill the running lane.')
    }
    add(n,[start,...points],job,speed,times)
+   paths.at(-1).rushing=blitz
  }
+ for(let id=11;id<15;id++)paths[id].rushing=true
  updateCoach()
  const catchDepth=runPlay?0:pos(paths[call[0]],call[0],call[2])[1]
  const gap=Math.round((catchDepth-Number(yards.value))*10)/10

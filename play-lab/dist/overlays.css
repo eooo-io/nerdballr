@@ -1,0 +1,44 @@
+#layers{margin-top:8px;min-width:0}
+.bar,.switches{display:flex;align-items:center;gap:6px}
+.bar small{margin-right:auto}
+.bar button{background:transparent;border:0;color:#b1ccca;font:600 13px system-ui;height:38px;padding:0 6px}
+.bar button:hover{color:#caff66}
+.switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.switches button{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.1;padding:0 9px;font-size:13px;font-weight:600;background:#111d23}
+.switches button:before{content:'';flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid #728589}
+[data-layer=heat]{--accent:#ffa363}
+[data-layer=windows]{--accent:#65edff}
+[data-layer=space]{--accent:#e5f7ff}
+[data-layer=pressure]{--accent:#c3affe}
+.switches button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#20303a}
+.switches button[aria-pressed=true]:before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 7px color-mix(in srgb,var(--accent) 32%,transparent)}
+#liveReads{font:13px/1.45 system-ui;font-variant-numeric:tabular-nums;color:#cbd9de;padding-top:5px}
+#liveReads div{margin-top:4px;padding-left:9px;border-left:2px solid #e5f7ff}
+#liveReads #read-heat{border-color:#ffa363}
+#liveReads #read-windows{border-color:#65edff}
+#liveReads #read-pressure{border-color:#c3affe}
+#lesson strong{display:block;color:white}
+#lesson p{line-height:1.48}
+.choices button{padding:0 3px;font-size:12px}
+@media(min-width:1000px) and (min-height:521px){
+ body{grid-template-rows:74px repeat(6,auto) 1fr}
+ section{grid-row:2/9}
+ #layers{grid-column:2}
+ #coach{margin-top:12px}
+ #controls{gap:9px}
+ nav{margin:0}
+}
+@media(max-width:999px) and (min-height:521px){
+ #layers{margin-top:0}
+ .switches{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .switches button{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:3px 1px;font-size:11px;min-height:49px}
+ .switches button:before{width:7px;height:7px}
+ canvas{height:clamp(265px,calc(100svh - 575px),54svh)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{grid-template-rows:auto auto 44px 44px auto auto}
+ section{grid-row:1/7}
+ #layers{grid-column:2;margin:0}
+ #layers .bar{height:35px}
+ .switches button{font-size:12px}
+}

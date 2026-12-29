@@ -9,6 +9,7 @@ function draw(){
  function pt(x,y,z=0){y-=7;return [W/2+panX*W+u*(x*A-y*B),H/2+panY*H-4-u*((x*B+y*A)*F+z*Math.cos(b))]}
  function line(points,color,width=1,fill=false){g.beginPath();points.forEach(q=>g.lineTo(...q));g.strokeStyle=g.fillStyle=color;g.lineWidth=width;fill?g.fill():g.stroke()}
  for(let y=-50;y<60;y+=5)line([pt(-26.66,y),pt(26.66,y),pt(26.66,y+5),pt(-26.66,y+5)],y%10?'#16483e':'#184e43',1,true)
+ startLayers(pt,u,F)
  g.textAlign='center';g.textBaseline='middle'
  for(let y=-45;y<56;y++){
  if(y%5===0)line([pt(-26.6,y),pt(26.6,y)],y?'#ffffff42':'#63cffd',y?1:2)
@@ -24,6 +25,7 @@ function draw(){
  line(T,col,2.4);line([-.5,.5].map(e=>[x-10*Math.cos(ang+e),y-10*Math.sin(ang+e)]).concat([[x,y]]),col,1,true)
  })
  g.restore()
+ drawLayers(pt,u,F)
  if(selected>=0)highlight(pt,u)
  renderPlay(pt,u)
  clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===4?'▶ Replay':t?'▶ Resume':'▶ Snap'

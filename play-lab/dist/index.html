@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1250px;background:#0b1115;color:#f2f6fa;font:15px system-ui;padding:0 16px 25px}header,.row,nav,footer{display:flex;align-items:center;gap:8px}header{height:64px;border-bottom:1px solid #293237;margin-bottom:16px}b{font:bold italic 25px Arial;letter-spacing:-1.4px}i,.on,#time{color:#caff66}small,label,header span{font: bold 11px monospace;letter-spacing:1px;color:#99acae}header span,nav button:last-child,#speed{margin-left:auto}button,select{background:#19242a;border:1px solid #344249;color:white;border-radius:10px;font:600 14px system-ui;padding:0 12px;height:44px;cursor:pointer}select{width:100%;margin-top:7px;letter-spacing:0}label{flex:1;min-width:0}label:first-child{flex:1.35}nav{padding:10px 0}nav button{font-size:13px}.on{background:#243421;border-color:#587538}canvas{width:100%;height:clamp(340px,51svh,700px);display:block;touch-action:none;cursor:grab}section{border:1px solid #35504c;border-radius:17px;overflow:hidden;background:#102723;position:relative}aside{position:absolute;bottom:10px;left:12px;background:#071713de;padding:7px 10px;border-radius:7px;font:11px monospace;pointer-events:none}em{color:#ff9974;font-style:normal}input{flex:1;min-width:40px;accent-color:#caff66;height:34px}#go{background:#caff66;color:#142113;width:112px;font-weight:800}#time{font:13px monospace}footer{margin-top:18px;border-top:1px solid #293237;padding-top:14px;line-height:1.5;color:#c5d2d3}footer small{color:#caff66;white-space:nowrap;margin-right:10px}svg{vertical-align:middle}button:hover{border-color:#caff66}@media(max-width:600px){body{padding:0 10px 20px}header{height:51px;margin-bottom:12px}select,button{padding:0 6px;font-size:12px}nav button{font-size:12px;flex:auto}label{letter-spacing:0;font-size:10px}footer{font-size:13px}canvas{height:48svh}}@media(orientation:landscape) and (max-height:520px){header,footer{display:none}body{display:grid;grid-template-columns:1fr 250px;gap:6px;padding:5px}section{grid-area:1/1/6/2}canvas{height:94svh}body>.row:first-of-type,nav{flex-wrap:wrap}label:first-child{flex-basis:100%}nav button{flex:auto}}
 </style>
-<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 08</span></header>
+<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 09</span></header>
 <div id="controls">
 <button id="openBook"><small>SCENARIOS &nbsp; ›</small><span id="match"></span></button>
 <div class="pair"><label>FORMATION<select id="f"></select></label><label>PLAY <span id="kind"></span><select id="p"></select></label></div>
@@ -25,9 +25,20 @@
 <div class="choices" role="group" aria-label="Reference sections">
 <button aria-pressed="true" aria-controls="legend">Legend</button>
 <button aria-pressed="false" aria-controls="offense">Offense</button>
-<button aria-pressed="false" aria-controls="defense">Defense</button>
+<button aria-pressed="false" aria-controls="defense">Defense</button><button aria-pressed="false" aria-controls="lesson">Analysis</button>
 </div>
 <div class="entries" tabindex="0" aria-label="Reference entries">
+<div id="lesson" hidden>
+<p><strong>Try this first</strong>Choose Flood against Cover 3. Turn on Separation and Passing windows. Pause at 2.00 s and switch to Cover 2. Y has less room now, but more at the projected catch. Watch the defender move as you scrub forward.</p>
+<p><strong>Heatmap · Where is the defense?</strong>Each defender warms the turf out to six yards. The hottest areas are close to defenders or contain several of them. A cool patch can still be hard to reach.</p>
+<p><strong>Separation · Who has room now?</strong>White dotted lines connect each route runner to the closest defender. “Y 3.2y” means 3.2 yards between them. On runs, the labels measure spacing for the backs and receivers.</p>
+<p><strong>Passing windows · Could the ball get there?</strong>Rings mark projected catches. Tap a receiver to see the dashed throw line. The read uses the snap at 0.32 s until the QB has the ball, then freezes at release. Run plays have no passing windows.</p>
+<p><strong style="color:#65edff">Open · solid blue</strong>At least 2.5 yards at arrival and two yards clear along the reachable part of the flight.</p>
+<p><strong style="color:#ffe178">Tight · dashed yellow</strong>Less clearance than Open. A small timing change could matter.</p>
+<p><strong style="color:#ff928a">Blocked · red cross</strong>A defender comes within one yard of the catch or the low part of the throw. This flags risk. The scripted play still finishes as drawn.</p>
+<p><strong>QB pressure · How close is the rush?</strong>Arrows point from rushers toward the quarterback. The nearest rusher is distant at four yards or more, near at two to four, immediate inside the two-yard ring. “Closing” means the gap shrinks by over 0.3 yards in the next 0.45 seconds or before release.</p>
+<p>These are teaching estimates using scripted paths. Alternate throws use 26 yards per second. Blocking, reaction, jumping and tackle outcomes are not simulated.</p>
+</div>
 <div id="legend">
 <p>Follow the gold ball through a pass, handoff, pitch or keeper. The dashed yellow line marks the first down.</p><p id="focus"></p>
 <dl>
@@ -72,6 +83,16 @@
 </section>
 <div class=row><output id=time>0.00</output><input type=range id=s min=0 max=400 value=0 aria-label="Time after snap"><small>4.00 s</small></div>
 <div class=row><button id=back aria-label="Rewind to snap">↺ Reset</button><button id=go>▶ Snap</button><button id=speed>1× speed</button></div>
+<div id="layers" role="group" aria-label="Field analysis">
+<div class="bar"><small>FIELD ANALYSIS</small><button id="explainLayers">How to read</button><button id="clearLayers">Clear</button></div>
+<div class="switches">
+<button data-layer="heat" aria-pressed="false">Heatmap</button>
+<button data-layer="windows" aria-pressed="false">Passing windows</button>
+<button data-layer="space" aria-pressed="false">Separation</button>
+<button data-layer="pressure" aria-pressed="false">QB pressure</button>
+</div>
+<div id="liveReads" hidden><div id="read-heat"></div><div id="read-windows"></div><div id="read-space"></div><div id="read-pressure"></div></div>
+</div>
 <div id="coach">
 <div class="row"><select id="player" aria-label="Player assignment"><option value="-1">Tap a player or choose an assignment</option></select><button id="dismiss" aria-label="Clear player selection">×</button></div>
 <div id="report" aria-live="polite" hidden></div></div>
@@ -92,4 +113,4 @@ nav button:last-child{margin:0}nav{display:grid;grid-template-columns:1fr 1fr;pa
 button,select{padding:0 5px}#go{width:auto;flex:1}body>.row:first-of-type{gap:4px}select{margin-top:2px}
 }
 </style>
-<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><script src="scenarios.js"></script></html>
+<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script></html>
