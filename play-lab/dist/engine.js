@@ -24,21 +24,23 @@ function frameAt(trace,seconds){
  return trace.frames[Math.min(trace.frames.length-1,Math.max(0,Math.round(seconds*trace.hz+1e-9)))]
 }
 function simulate(config){
- const {version,seed,play,defense,paths,release=2.24,aimOffset=0,disguise=false}=structuredClone(config)
+ const {version,seed,play,defense,paths,release=2.24,aimOffset=0,disguise=false,target=8}=structuredClone(config)
  if(version!==1||!Number.isSafeInteger(seed)||!['Flood','Inside zone'].includes(play)||
     !['Cover 3','Man free','Cover 0'].includes(defense)||paths.length!==22||
     !Number.isFinite(release)||release<.6||release>3.1||!Number.isFinite(aimOffset))throw Error('Unsupported pilot input')
  let state=seed>>>0
  const random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
  const run=play==='Inside zone'
+ if(!run&&(!Number.isInteger(target)||target<6||target>10||paths[target].blocking))throw Error('Choose an eligible receiver')
  const events=[],frames=[]
  let players=paths.map((plan,id)=>({
-   id,plan,p:plan.pts[0].slice(),v:[0,0],next:1,
-   speed:(id<5?4.6:id===5?4.5:id<11?7.3:plan.rushing?6.6:7.6)*(.95+random()*.1),
+   id,plan,p:plan.pts[0].slice(),v:[plan.motion||0,0],next:1,
+   speed:(id<5?4.6:id===5?4.5:id<11?7.3:plan.rushing?6.6:7.6)*(.95+random()*.1)*(plan.pace||1),
    accel:18+4*random(),reaction:5+Math.floor(random()*8),shed:56+Math.floor(random()*90)
  }))
  const blocks=new Map(),assignments=new Map()
- let owner=2,ball=[0,0,.4],flight=null,dead=false
+ const snap=players[2].p.slice()
+ let owner=2,ball=[...snap,.4],flight=null,dead=false
  const releaseTick=Math.round(release*Hz)
  function emit(tick,type,actor,reason){
    events.push({tick,type,actor,reason,spot:ball.slice(0,2)})
@@ -50,8 +52,8 @@ function simulate(config){
    frames.push({tick,owner,ball:ball.slice(),positions:players.map(a=>a.p.slice()),dead})
  }
  if(disguise){
-   players[20].p=[10,12]
-   players[21].p=[-10,12]
+   if(!paths[20].placed)players[20].p=[10,12]
+   if(!paths[21].placed)players[21].p=[-10,12]
    emit(0,'disguise',20,'Show two deep safeties until the snap')
  }
  record(0)
@@ -67,8 +69,9 @@ function simulate(config){
      }else occupied.add(b.guard)
    }
    for(const a of players.slice(11)){
-     if(!a.plan.rushing||a.free||blocks.has(a.id)||!holding)continue
-     const guard=players.slice(0,5).filter(b=>!occupied.has(b.id)&&dist(a.p,b.p)<1.9)
+     if((!a.plan.rushing&&!players.some(b=>b.plan.protect===a.id))||a.free||blocks.has(a.id)||!holding)continue
+     const guard=players.slice(0,11).filter(b=>(b.id<5||b.plan.protect!=null)&&
+         (b.plan.protect==null||b.plan.protect===a.id)&&!occupied.has(b.id)&&dist(a.p,b.p)<1.9)
        .sort((b,c)=>dist(a.p,b.p)-dist(a.p,c.p)||b.id-c.id)[0]
      if(guard){
        blocks.set(a.id,{start:tick,guard:guard.id});occupied.add(guard.id)
@@ -79,16 +82,16 @@ function simulate(config){
    const next=players.map(a=>{
      const id=a.id
      let goal,cap=a.speed
-     if(id<5){
+     if(id<5||a.plan.protect!=null){
        const block=[...blocks].find(([,b])=>b.guard===id)
-       goal=block?plus(players[block[0]].p,[0,-.8]):route(a)
+       goal=block?plus(players[block[0]].p,[0,-.8]):a.plan.protect!=null?plus(players[a.plan.protect].p,[0,-.8]):route(a)
        if(block)cap=run?2:1.2
      }else if(id===5){
-       goal=run?(tick<=54?[0,-3.8]:[-3,-5]):[0,-7.5]
+       goal=a.plan.custom?route(a):run?(tick<=54?[0,-3.8]:[-3,-5]):[0,-7.5]
      }else if(id===10&&run&&holding){
        goal=[0,-3.8]
      }else if(id<11){
-       if(id===10&&run)a.next=Math.max(a.next,3)
+       if(id===10&&run&&!a.plan.custom)a.next=Math.max(a.next,3)
        goal=route(a)
      }else if(tick<=a.reaction){
        goal=a.p
@@ -102,8 +105,10 @@ function simulate(config){
        goal=qb.p
      }else if(flight&&tick>flight.start+a.reaction){
        goal=flight.to
-     }else if(defense!=='Cover 3'&&id>=15&&id<=19){
-       const mark=players[id-9]
+     }else if(a.plan.custom){
+       goal=route(a)
+     }else if(a.plan.mark!=null||(!a.plan.zone&&defense!=='Cover 3'&&id>=15&&id<=19)){
+       const mark=players[a.plan.mark??(id-9)]
        goal=plus(plus(mark.p,mark.v,.1),[.5,.75])
      }else{
        const zone=a.plan.pts.at(-1)
@@ -123,7 +128,7 @@ function simulate(config){
    if(tick<20){
      owner=null
      const k=tick/20
-     ball=[...players[5].p.map(x=>x*k),.4+k]
+     ball=[...players[5].p.map((x,j)=>snap[j]+(x-snap[j])*k),.4+k]
    }else{
      if(tick===20){owner=5;ball=[...players[5].p,1.4];emit(tick,'snap',5,'QB received snap')}
      if(owner!=null)ball=[...players[owner].p,1.4]
@@ -135,12 +140,12 @@ function simulate(config){
      }else if(run&&owner===5&&tick>68){
        finish(tick,'missed-exchange',5,'Back missed the exchange')
      }else if(!run&&tick===releaseTick&&owner===5){
-       const receiver=players[8]
+       const receiver=players[target]
        const duration=Math.max(22,Math.round(dist(receiver.p,players[5].p)*Hz/23))
        const to=plus(receiver.p,receiver.v,duration*dt)
        to[0]+=aimOffset
        flight={start:tick,from:ball.slice(0,2),to,duration}
-       owner=null;emit(tick,'throw',5,'Led Y using current velocity')
+       owner=null;emit(tick,'throw',5,'Led '+receiver.plan.n+' using current velocity')
        Object.assign(events.at(-1),{to,duration})
      }else if(flight){
        const k=(tick-flight.start)/flight.duration
@@ -150,8 +155,8 @@ function simulate(config){
        else if(pick){
          owner=pick.id;ball=[...pick.p,1.4];finish(tick,'interception',pick.id,'Defender reached the low throw')
        }else if(k>=1){
-         if(dist(players[8].p,ball)<=1.4){
-           owner=8;ball=[...players[8].p,1.4];emit(tick,'catch',8,'Y reached the pass')
+         if(dist(players[target].p,ball)<=1.4){
+           owner=target;ball=[...players[target].p,1.4];emit(tick,'catch',target,paths[target].n+' reached the pass')
          }else finish(tick,'incomplete',null,'Throw outside receiving reach')
          flight=null
        }

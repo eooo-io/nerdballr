@@ -1,0 +1,34 @@
+#labels,#editMode{border-color:#80ae65;color:#d5ff9c}
+#labels[aria-pressed=true],#tools [aria-pressed=true],#editMode[aria-pressed=true]{background:#31442a;border-color:#b1e174;color:#d5ff9c}
+#labels{font-weight:800}
+nav{display:grid;grid-template-columns:1.2fr .86fr 1fr 1fr .84fr;gap:5px}
+nav button,nav button:last-child{padding:0 3px;margin:0;width:100%;font-size:12px;line-height:1.15}
+#editMode{white-space:nowrap}
+#tools button,#workbench .row button{flex:auto;padding-inline:6px}
+#workbench button:disabled{opacity:.42}
+#testPlay{background:#caff66;color:#172319;font-weight:800}
+#tip,#customInfo{color:#c5dadd;font-size:13px;line-height:1.4;padding:7px 0 0}
+#tip{min-height:47px}
+#tip.bad,#adjustMsg{color:#ffad89}
+#customInfo{color:#caff66}
+.editing #experiment>:not(#workbench),.editing #coach,.editing #recap,.editing #manual{display:none}
+.editing canvas{cursor:crosshair}
+.editing section{border-color:#a8d884}
+#adjustments,#vault{background:#101c23;color:#ebf5fa;border:1px solid #476559;padding:18px;border-radius:16px;width:min(94vw,405px);max-height:92svh;overflow:auto}
+#adjustments::backdrop,#vault::backdrop{background:#020809bf}
+:is(#adjustments,#vault) label:not([hidden]){display:block;margin-block:12px}
+:is(#adjustments,#vault) input{display:block;width:100%;margin-top:6px;background:#1a2931;color:white;padding:8px;border:1px solid #455968;border-radius:9px;height:44px;font:16px system-ui}
+:is(#adjustments,#vault) h2{margin:0 0 12px;font-size:19px}
+:is(#adjustments,#vault) form>button:last-child{width:100%;background:#caff66;color:#15210f}
+#myPlays button{width:100%;height:auto;min-height:44px;margin-bottom:7px;overflow-wrap:anywhere}
+@media(min-width:1000px) and (min-height:521px){
+ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+ #labels{grid-column:span 2}
+ nav button{font-size:13px}
+}
+@media(max-width:410px),(orientation:landscape) and (max-height:520px){
+ nav button,nav button:last-child{font-size:11px}
+ #workbench .row button{padding-inline:3px;font-size:11px}
+}
+body:not(.sim) #editMode{display:none}
+#tip{height:59px;overflow:auto}

@@ -27,7 +27,7 @@ function analyze(time,enabled){
  if(enabled.pressure){
    const rush=defenseIds.filter(i=>paths[i].rushing)
    const end=runPlay?(carrier===5?4:call[2]):call[1]
-   if(time<=end){
+   if(rush.length&&time<=end){
      const close=nearest(current[5],current,rush)
      const future=Math.min(end,time+.45)
      const next=distance(at(close.defender,future),at(5,future))

@@ -1,5 +1,6 @@
 const [f,p,d,r,v,m,h,c,s,go,back,speed,note,clock]='f p d r v m h c s go back speed note time'.split(' ').map(id=>document.getElementById(id))
 const g=c.getContext('2d'),tau=Math.PI*2
+let labelsOn=true
 let a=-.21,b=.84,t=0,run=false,rate=1,paths=[],drag
 function draw(){
  let W=c.clientWidth,H=c.clientHeight,k=Math.min(devicePixelRatio,2)
@@ -9,6 +10,7 @@ function draw(){
  function pt(x,y,z=0){y-=7;return [W/2+panX*W+u*(x*A-y*B),H/2+panY*H-4-u*((x*B+y*A)*F+z*Math.cos(b))]}
  function line(points,color,width=1,fill=false){g.beginPath();points.forEach(q=>g.lineTo(...q));g.strokeStyle=g.fillStyle=color;g.lineWidth=width;fill?g.fill():g.stroke()}
  for(let y=-50;y<60;y+=5)line([pt(-26.66,y),pt(26.66,y),pt(26.66,y+5),pt(-26.66,y+5)],y%10?'#16483e':'#184e43',1,true)
+ window.Designer?.project(pt)
  startLayers(pt,u,F)
  g.textAlign='center';g.textBaseline='middle'
  for(let y=-45;y<56;y++){
@@ -27,8 +29,9 @@ function draw(){
  g.restore()
  if(trial)drawExperiment(pt,line)
  drawLayers(pt,u,F)
- if(selected>=0)highlight(pt,u)
+ if(selected>=0&&!window.Designer?.active)highlight(pt,u)
  renderPlay(pt,u)
+ window.Designer?.paint(pt,line)
  clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===clipLength?'▶ Replay':t?'▶ Resume':'▶ Snap'
 }
 let clipLength=4,last

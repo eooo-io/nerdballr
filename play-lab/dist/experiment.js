@@ -5,7 +5,7 @@ const phases={snap:'QB has ball',throw:'Pass → Y',catch:'Caught · Y',handoff:
 function trialBall(at){
  const frame=PlayEngine.frameAt(trial,at)
  const event=trial.plays.findLast(e=>e.tick<=frame.tick)
- return [event?phases[event.type]:frame.tick?'Snap':'Ready · '+(runPlay?'RB':'Y'),frame.ball]
+ return [event?phases[event.type]:frame.tick?'Snap':'Ready · '+(paths[call[0]].n),frame.ball]
 }
 const pressed=id=>el(id).getAttribute('aria-pressed')==='true'
 function buildTrial(){
@@ -13,23 +13,28 @@ function buildTrial(){
  if(experimental){
    const release=Number(timing.value)/100,seed=+el('simSeed').value
    const disguise=pressed('mask')
-   trial=PlayEngine.simulate({version:1,play:p.value,defense:d.value,paths,release,seed,disguise})
+   const target=Designer.apply(paths,runPlay,disguise)
+   const name=paths[target].n
+   phases.throw='Pass → '+name
+   phases.catch='Caught · '+name
+   trial=PlayEngine.simulate({version:1,target,play:p.value,defense:d.value,paths,release,seed,disguise})
    el('log10').hidden=true
    el('previous').textContent=previous?'Last · '+previous:''
    trial.plays=trial.events.filter(e=>phases[e.type])
    const action=trial.plays.find(e=>e.type==='throw'||e.type==='handoff')
    const actual=action?.tick/trial.hz
    call=call.slice()
+   call[0]=target
    if(runPlay){
      call[2]=actual||exchange
      call[1]=call[2]-.08
    }else{
      call[1]=actual||Math.round(release*trial.hz)/trial.hz
      call[2]=call[1]+(action?.duration||45)/trial.hz
-     paths[5].job='Drop back and lead Y at '+release.toFixed(2)+' s if protection holds. The throw follows Y’s speed and direction at release.'
+     paths[5].job=(paths[5].custom?'Follow the drawn path and lead ':'Drop back and lead ')+name+' at '+release.toFixed(2)+' s if protection holds. The throw follows the receiver’s speed and direction at release.'
    }
-   if(disguise)for(const i of [20,21])paths[i].job='Show two deep safeties before the snap. '+paths[i].job
-   trial.hint=(runPlay?'Watch the back take the handoff and look for the first defender to get free.':'The QB leads Y along his current path. Try throwing just before and after Y turns. Windows estimate coverage at the lead point, even if Y changes direction.')+' Nickel 4-2-5 · '+coverages[d.value]
+   if(disguise)for(const i of [20,21])if(!paths[i].placed)paths[i].job='Show two deep safeties before the snap. '+paths[i].job
+   trial.hint=(runPlay?'Watch the back take the handoff and look for the first defender to get free.':'The QB leads '+name+' along the current path. Try throwing before and after a turn. Windows estimate coverage at the lead point, even if the receiver changes direction.')+' Nickel 4-2-5 · '+coverages[d.value]
    clipLength=Math.round(trial.frames.at(-1).tick*100/trial.hz)/100
    el('seconds').textContent=release.toFixed(2)+' s'
    timing.setAttribute('aria-valuetext',el('seconds').textContent)
@@ -61,8 +66,8 @@ function recap(frame){
    const reason={
     sack:who+' reached the QB before the throw. Try releasing earlier.',
     interception:who+' cut off the pass as it came within reach.',
-    tackle:(caught?'Y caught it at '+(caught.tick/trial.hz).toFixed(2)+' s. ':'')+who+' stopped the '+(runPlay?'back':'receiver')+' at '+action.spot[1].toFixed(1)+' yd relative to the line.',
-    incomplete:'Y couldn’t reach the projected lead point. Watch the route break.'
+    tackle:(caught?paths[call[0]].n+' caught it at '+(caught.tick/trial.hz).toFixed(2)+' s. ':'')+who+' stopped the '+(runPlay?'back':'receiver')+' at '+action.spot[1].toFixed(1)+' yd relative to the line.',
+    incomplete:paths[call[0]].n+' couldn’t reach the projected lead point. Watch the route break.'
    }[action.type]||action.reason
    if(!trial.logged){
      breakdown()
@@ -72,7 +77,7 @@ function recap(frame){
    return label+' — '+reason
  }
  if(live)return 'Tap Throw now from 0.60 s. The QB will hold until 3.10 s or a sack.'
- if(!frame.tick)return runPlay?'Snap to watch the handoff. Try a different coverage.':'Snap uses your release time. Live snap lets you throw to Y yourself.'
+ if(!frame.tick)return runPlay?'Snap to watch the handoff. Try a different coverage.':'Snap uses your release time. Live snap lets you throw to '+paths[call[0]].n+' yourself.'
  return label||'Snap in motion'
 }
 function drawExperiment(pt,line){
@@ -138,3 +143,4 @@ manualButton.onclick=()=>{
 }
 back.onclick=()=>{live=false;stop();t=0;draw()}
 el('simulateMode').click()
+el('editMode').disabled=el('labels').disabled=false

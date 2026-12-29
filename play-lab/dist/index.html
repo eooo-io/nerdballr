@@ -2,10 +2,17 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1250px;background:#0b1115;color:#f2f6fa;font:15px system-ui;padding:0 16px 25px}header,.row,nav,footer{display:flex;align-items:center;gap:8px}header{height:64px;border-bottom:1px solid #293237;margin-bottom:16px}b{font:bold italic 25px Arial;letter-spacing:-1.4px}i,.on,#time{color:#caff66}small,label,header span{font: bold 11px monospace;letter-spacing:1px;color:#99acae}header span,nav button:last-child,#speed{margin-left:auto}button,select{background:#19242a;border:1px solid #344249;color:white;border-radius:10px;font:600 14px system-ui;padding:0 12px;height:44px;cursor:pointer}select{width:100%;margin-top:7px;letter-spacing:0}label{flex:1;min-width:0}label:first-child{flex:1.35}nav{padding:10px 0}nav button{font-size:13px}.on{background:#243421;border-color:#587538}canvas{width:100%;height:clamp(340px,51svh,700px);display:block;touch-action:none;cursor:grab}section{border:1px solid #35504c;border-radius:17px;overflow:hidden;background:#102723;position:relative}aside{position:absolute;bottom:10px;left:12px;background:#071713de;padding:7px 10px;border-radius:7px;font:11px monospace;pointer-events:none}em{color:#ff9974;font-style:normal}input{flex:1;min-width:40px;accent-color:#caff66;height:34px}#go{background:#caff66;color:#142113;width:112px;font-weight:800}#time{font:13px monospace}footer{margin-top:18px;border-top:1px solid #293237;padding-top:14px;line-height:1.5;color:#c5d2d3}footer small{color:#caff66;white-space:nowrap;margin-right:10px}svg{vertical-align:middle}button:hover{border-color:#caff66}@media(max-width:600px){body{padding:0 10px 20px}header{height:51px;margin-bottom:12px}select,button{padding:0 6px;font-size:12px}nav button{font-size:12px;flex:auto}label{letter-spacing:0;font-size:10px}footer{font-size:13px}canvas{height:48svh}}@media(orientation:landscape) and (max-height:520px){header,footer{display:none}body{display:grid;grid-template-columns:1fr 250px;gap:6px;padding:5px}section{grid-area:1/1/6/2}canvas{height:94svh}body>.row:first-of-type,nav{flex-wrap:wrap}label:first-child{flex-basis:100%}nav button{flex:auto}}
 </style>
-<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 10</span></header>
+<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 11</span></header>
 <div id="controls">
-<div class="row" id="modes"><button id="simulateMode">Simulation</button><button id="bookMode">Playbook</button></div>
+<div class="row" id="modes"><button id="simulateMode">Simulation</button><button id="bookMode">Playbook</button><button id="editMode" disabled aria-pressed="false">✎ Edit play</button></div>
 <div id="experiment" hidden>
+<div id="workbench" hidden>
+<div class="pair"><label>PLAYER<select id="actor"></select></label><label>ASSIGNMENT<select id="task"></select></label></div>
+<div class="row" id="tools"><button id="moveTool">Move</button><button id="drawTool">Draw route</button><button id="tune">Adjust</button><button id="variants">Saves</button></div>
+<div id="tip" role="status"></div>
+<div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="original">Reset play</button><button id="testPlay">▶ Run</button></div>
+</div>
+<div id="customInfo" hidden></div>
 <div class="pair"><label>PLAY<select id="simPlay"><option value="Flood">Flood · Trips right</option><option value="Inside zone">Inside zone · Singleback</option></select></label><label>DEFENSE<select id="simDefense"><option>Cover 3</option><option>Man free</option><option>Cover 0</option></select></label></div>
 <div id="timing">
 <div class="row"><label for="release">QB RELEASE <output id="seconds"></output></label><input id="release" type="range" min="60" max="310" value="120" step="1"></div>
@@ -19,6 +26,18 @@
 <div class="distance"><label>DOWN<select id="down"></select></label><label>TO GO<select id="yards"></select></label></div>
 <div id="notice" role="status"></div>
 </div>
+<dialog id="adjustments">
+<form method="dialog"><h2 id="tuneTitle">Adjust player</h2>
+<label>POSITION OR ROUTE POINT<select id="node"></select></label>
+<div class="pair"><label>ACROSS · YD<input id="cross" type="number" step="any"></label><label>DOWNFIELD · YD<input id="depth" type="number" step="any"></label></div>
+<div class="row"><button type="button" id="setPoint">Set point</button><button type="button" id="dropPoint">Remove point</button></div>
+<label>SPEED<select id="pace"><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+<label id="motionRow">MOTION AT SNAP<select id="motion"><option value="-5">Left · 5 yd/s</option><option value="0">Still</option><option value="5">Right · 5 yd/s</option></select></label>
+<label id="releaseRow">QB RELEASE · SECONDS<input type="number" id="throwAt" step=".01" min=".60" max="3.10"></label>
+<p id="adjustMsg" role="status"></p><button>Done</button></form></dialog>
+<dialog id="vault"><form method="dialog"><h2>My variations</h2><p>Save a copy on this device with the original matchup, seed and release timing.</p>
+<label>NAME<input id="variantName" maxlength="42" placeholder="My experiment"></label>
+<button type="button" id="storePlay">Save copy</button><p id="saveMsg" role="status"></p><div id="myPlays"></div><button>Done</button></form></dialog>
 <dialog id="library" aria-label="Scenario library">
 <div class="row"><h2>Scenarios</h2><button id="closeBook" aria-label="Close scenarios">×</button></div>
 <p>Choose a matchup or save the current setup on this device. The yellow line marks the first down.</p>
@@ -27,8 +46,8 @@
 <h3 id="savedTitle">My matchups</h3><div id="saved" class="list"></div>
 <h3>Practice scenarios</h3><div id="presets" class="list"></div>
 </dialog>
-<nav><button class=on id=r>Routes</button><button id=v>Overhead</button><button id=m>Mirror view</button><button id=h>Reset view</button></nav>
-<section><div id="situation"></div><canvas id=c aria-label="Football play. Drag to orbit and tilt. Pinch to zoom. Move two fingers to pan."></canvas><div class="zoom" role="group" aria-label="Field zoom"><button id="minus" aria-label="Zoom out">−</button><button id="scale" aria-label="Reset zoom and pan">100%</button><button id="plus" aria-label="Zoom in">+</button></div><aside><i>●</i> Offense &nbsp; <em>●</em> Defense &nbsp; <strong id=flight></strong></aside><details id="guide">
+<nav><button id="labels" disabled aria-pressed="true">Labels on</button><button class=on id=r>Routes</button><button id=v>Overhead</button><button id=m>Mirror view</button><button id=h>Reset view</button></nav>
+<section><div id="situation"></div><canvas id=c tabindex="0" aria-label="Football play. Drag to orbit and tilt. Pinch to zoom. Move two fingers to pan."></canvas><div class="zoom" role="group" aria-label="Field zoom"><button id="minus" aria-label="Zoom out">−</button><button id="scale" aria-label="Reset zoom and pan">100%</button><button id="plus" aria-label="Zoom in">+</button></div><aside><i>●</i> Offense &nbsp; <em>●</em> Defense &nbsp; <strong id=flight></strong></aside><details id="guide">
 <summary>Quick reference</summary>
 <div class="sheet">
 <div class="choices" role="group" aria-label="Reference sections">
@@ -51,7 +70,7 @@
 <p class="simHelp">Simulation projects a throw along the receiver’s current direction. The estimate uses the replay’s defender paths, which can end early. An open window can still produce a miss if the receiver turns. The model uses simple reaction and reach rules.</p>
 <p class="bookHelp">These are teaching estimates using scripted paths. Alternate throws use 26 yards per second. Blocking, reaction, jumping and tackle outcomes are not simulated.</p>
 </div>
-<div id="legend">
+<div id="legend"><p class="simHelp"><strong>Edit play</strong> Move a player by dragging their figure. Select Draw route and drag a path or tap successive turns. A custom path replaces the player’s old assignment. Choose a pass target under Assignment. Adjust changes exact points, speed, motion and QB release. Each matchup and disguise has its own draft. Save a copy under Saves before reloading. Run starts the simulation. Use Labels to hide every position tag.</p>
 <p>Follow the gold ball through a pass, handoff, pitch or keeper. The dashed yellow line marks the first down.</p><p id="focus"></p>
 <dl>
 <dt style="color:#caff66">●</dt><dd><strong>Offense</strong> The team with the ball. Look for lime jerseys and green labels.</dd>
@@ -126,4 +145,4 @@ nav button:last-child{margin:0}nav{display:grid;grid-template-columns:1fr 1fr;pa
 button,select{padding:0 5px}#go{width:auto;flex:1}body>.row:first-of-type{gap:4px}select{margin-top:2px}
 }
 </style>
-<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><script src="experiment.js"></script></html>
+<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><link rel="stylesheet" href="designer.css"><script src="variation.js"></script><script src="designer.js"></script><script src="experiment.js"></script></html>

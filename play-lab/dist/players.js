@@ -85,7 +85,7 @@ function renderPlay(pt,u){
      oval(side*.34,-1.01,.19,.175,jersey,0,ink)
      stroke(side*.29,-.94,side*.44,-.98,ink,.05)
    }
-   g.fillStyle=ink;g.font='900 .34px Arial';g.fillText(n,0,-.78,.52)
+   g.fillStyle=ink;g.font='900 .34px Arial';if(labelsOn)g.fillText(n,0,-.78,.52)
    g.translate(face*.075,-1.42)
    const shell=g.createRadialGradient(-.12,-.2,.03,0,0,.39)
    shell.addColorStop(0,offense?'#fff':'#8296a7');shell.addColorStop(.55,helmet);shell.addColorStop(1,offense?'#8295a6':ink)
@@ -113,8 +113,7 @@ function renderPlay(pt,u){
  const [x,y]=ballPoint(xyz)
  const radius=Math.max(8,size*.38)*1.2
  const occupied=[[x,y,radius,radius]]
- drawOffense(players,size,occupied)
- drawDefense(players,size,occupied)
+ if(labelsOn){drawOffense(players,size,occupied);drawDefense(players,size,occupied)}
  g.save();g.lineCap='round'
  for(let i=12;i>0;i--){
    stroke(...ballPoint(pass(Math.max(0,t-i*.028))[1],Math.max(0,t-i*.028)),...ballPoint(pass(Math.max(0,t-(i-1)*.028))[1],Math.max(0,t-(i-1)*.028)),'rgba(255,215,89,'+(13-i)/15+')',4-i*.24)
@@ -177,7 +176,7 @@ function drawOffense(players,size,occupied){
  const tags=[]
  g.save()
  g.font='bold 11px system-ui'
- for(const {x,y,n,i} of players.filter(q=>q.i>=5&&q.i<=10).sort((a,b)=>a.i-b.i)){
+ for(const {x,y,n,i} of players.filter(q=>q.i<=10).sort((a,b)=>a.i-b.i)){
    if(x<0||x>W||y<0||y>H)continue
    const label=metricLabel(i,receiverNames[n]?n+' · '+receiverNames[n]:n)
    const w=Math.ceil(g.measureText(label).width/2)+5
