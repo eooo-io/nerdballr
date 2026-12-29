@@ -45,3 +45,21 @@ assert.equal(wide.frames.at(-1).owner,null)
 assert.throws(()=>simulate({...baseline,version:0}))
 assert.throws(()=>frameAt(wide,NaN))
 console.log('Passed deterministic replay, release experiment and sideline checks')
+for(const seed of [7,13,21,42])for(const defense of ['Cover 3','Man free','Cover 0']){
+ for(const play of ['Flood','Inside zone']){
+  const input=fixture(play,defense,seed)
+  for(const release of play==='Flood'?[.6,3.1]:[1.2]){
+   const config={...input,release,disguise:true}
+   const trace=simulate(config)
+   assert.deepEqual(trace.frames[0].positions.slice(20),[[10,12],[-10,12]])
+   assert.deepEqual(trace,simulate(config))
+   assert(trace.frames.at(-1).dead)
+   assert(trace.events.some(e=>['throw','handoff','sack'].includes(e.type)))
+   const pass=trace.events.find(e=>e.type==='throw')
+   if(pass)assert.equal(pass.tick,Math.round(release*60))
+  }
+ }
+}
+assert.throws(()=>simulate({...baseline,release:.59}))
+assert.throws(()=>simulate({...baseline,release:3.11}))
+console.log('Passed seed, coverage disguise and timing limits')

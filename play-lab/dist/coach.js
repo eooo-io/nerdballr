@@ -37,7 +37,7 @@ function hit(e){
 }
 function highlight(pt,u){
  const q=paths[selected],color=selected<11?'#daff70':'#ff995d'
- const points=q.pts.map(pair=>pt(...pair))
+ const points=trial?trial.frames.filter((f,i)=>i%4===0||f.dead).map(f=>pt(...f.positions[selected])):q.pts.map(pair=>pt(...pair))
  const [x,y]=points.at(-1),[X,Y]=points.at(-2)
  g.save();g.lineCap='round';g.lineJoin='round'
  if(Math.hypot(x-X,y-Y)<.01){

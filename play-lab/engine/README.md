@@ -1,9 +1,9 @@
-# Reactive pilot · v10 work in progress
+# Reactive simulation · v10
 
-Run `node tests/pilot.mjs` from the play-lab directory with Node 22 or newer. This exercises an isolated engine using the existing playbook. The published frontend still plays v9.
+Run `node tests/pilot.mjs` from the play-lab directory with Node 22 or newer. This exercises an isolated engine using the existing playbook. The browser and test entry point share dist/engine.js. The simulation panel uses dist/experiment.js. Playbook preserves the v9 illustrations.
 
 `simulate` takes a version 1 input with a seed, play, defense, and all 22 paths from the corresponding authored setup. Keep the existing roster order for stable IDs. Release is in seconds and aimOffset is lateral yards. Frames are sampled at 60 ticks per second. Events use integer ticks. The nearest tick breaks ties forward. Each trace stops on the first terminal event or four seconds.
 
 The pilot covers Trips right Flood and Singleback Inside zone against nickel Cover 3, Man free or Cover 0. Protection uses simple individual engagement timers. Coverage defenders pursue assignments and then react to the thrown ball or carrier. Zone pickup and release are local proximity decisions. The throw leads Y using velocity at release, so a break in the route can leave the pass off target. Reaches and reaction delays are teaching assumptions. Interceptions stop the play immediately. This is not a statistical prediction system.
 
-The seed 7 Cover 3 release experiment is locked down by tests, including a catch, a miss, an interception and a sack. Tests also cover a wide throw, run exchange, repeatability and sampling at 30, 60 and 120 Hz. Actual device comparison, disguises, trails, UI integration and coaching feedback remain open under #85.
+The seed 7 Cover 3 release experiment is locked down by tests, including a catch, a miss, an interception and a sack. Tests also cover a wide throw, run exchange, repeatability and sampling at 30, 60 and 120 Hz. Disguise starts both safeties deep. Trails render 48 ticks of history. Compare the Play breakdown checksums across layouts for matching runs. These include ball and player coordinates rounded to 0.001 yard and possession at every tick. Window estimates sample recorded defender positions, clamped to the last frame when necessary. Only Flood throws to Y.

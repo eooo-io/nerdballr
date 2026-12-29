@@ -1,0 +1,36 @@
+#modes,#experiment{grid-column:1/-1}
+.sim #controls>:not(#modes,#experiment){display:none}
+#modes button,#marks button{flex:1}
+#modes button[aria-pressed=true],#options button[aria-pressed=true]{color:#caff66;background:#243421;border-color:#587538}
+#modes{gap:4px}
+#experiment .row{gap:5px;margin-top:6px}
+#experiment .pair{grid-template-columns:1.35fr 1fr}
+#experiment select{padding-inline:6px;font-size:13px}
+#options label,#timing label{flex:none}
+#options select{width:63px;margin:0}
+#options button{flex:auto}
+#seconds{color:#caff66;font:700 14px monospace;letter-spacing:0}
+#marks button{font:600 14px monospace;height:40px}
+#recap{font-size:13px;line-height:1.4;padding:9px 11px;background:#13272a;border-left:3px solid #9ede56;border-radius:4px}
+#previous{font-size:12px;color:#b1ccca}
+#previous:not(:empty){margin-top:5px}
+.sim #go{width:auto;flex:1}
+.sim #speed{margin:0}
+.sim #controls{min-width:0}
+.sim .row button{padding-inline:7px;font-size:13px}
+.sim #manual{color:#caff66}
+@media(max-width:999px) and (min-height:521px){
+ .sim canvas{height:clamp(265px,calc(100svh - 552px),55svh)}
+ #experiment .row{margin-top:3px}
+ #experiment .pair select{font-size:15px}
+}
+@media(max-width:390px),(orientation:landscape) and (max-height:520px){
+ .sim .row{gap:3px}
+ .sim .row button{font-size:11px;padding-inline:4px}
+ #experiment select{font-size:12px;padding-inline:2px}
+}
+.sim .bookHelp,body:not(.sim) .simHelp{display:none}
+#log10{margin-top:5px;color:#c5d5db}
+#log10 summary{cursor:pointer;color:#caff66}
+#events10{white-space:pre-line;font-size:12px;line-height:1.55}
+#manual{min-width:88px}

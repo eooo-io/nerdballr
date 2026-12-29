@@ -29,7 +29,7 @@ function startLayers(pt,u,F){
  }
  set('heat','Heat · Orange marks defenders nearby. Red shows the densest areas.')
  const w=windows[focus]
- set('windows',w?(t<.32?'Snap preview':t>=call[1]?'At release':'Throw now')+' · '+paths[focus].n+' '+w.grade.toLowerCase()+' · '+formatGap(w.arrival)+' at arrival'+(w.lane<2?' · '+paths[w.threat].n+' near lane':''):'Windows · Run called. Choose a pass to compare targets.')
+ set('windows',trial&&trial.frames.at(-1).tick/trial.hz<=t+.005&&trial.events.at(-1).type==='sack'?'Sacked before release':w?(t<.32?'Snap preview':t>=call[1]?'At release':'Throw now')+' · '+paths[focus].n+' '+w.grade.toLowerCase()+' · '+formatGap(w.arrival)+(trial?' estimated at lead point':' at arrival')+(w.lane<2?' · '+paths[w.threat].n+' near lane':''):'Windows · Run called. Choose a pass to compare targets.')
  const near=gaps[focus]
  set('space',near?paths[focus].n+' separation · '+formatGap(near.gap)+' to '+paths[near.defender].n:'Separation · Labels show yards to the nearest defender.')
  set('pressure',pressure?'QB · '+pressure.level+' · '+paths[pressure.defender].n+' '+formatGap(pressure.gap)+(pressure.closing?' and closing':''):'Pressure · Ball released. Scrub back to the QB.')

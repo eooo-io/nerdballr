@@ -1,5 +1,6 @@
 // Fixed targets let coverage changes preserve the offensive timeline.
 function pass(at){
+ if(trial)return trialBall(at)
  const [target,release,catchAt]=call
  const name=paths[target].n
  const hand=(i,time)=>[...pos(paths[i],i,time),1.5]

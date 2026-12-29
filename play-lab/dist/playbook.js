@@ -59,7 +59,9 @@ const coverages={
 }
 const front=document.querySelector('#front'),down=document.querySelector('#down'),yards=document.querySelector('#yards')
 let call,runPlay,mirror,exchange,carrier
+let trial=null
 function setup(){
+ trial=null
  const F=f.value,P=p.value,D=d.value
  mirror=typeof formations[F]==='string'?-1:1
  const set=formations[mirror<0?formations[F]:F].map(q=>q.slice())
@@ -190,17 +192,19 @@ function setup(){
    paths.at(-1).rushing=blitz
  }
  for(let id=11;id<15;id++)paths[id].rushing=true
+ if(typeof buildTrial==='function')buildTrial()
  updateCoach()
  const catchDepth=runPlay?0:pos(paths[call[0]],call[0],call[2])[1]
  const gap=Math.round((catchDepth-Number(yards.value))*10)/10
  const distanceCue=runPlay?'Track the runner against the yellow line.':gap<0?'The catch is '+(-gap)+' yd short of the line to gain. Watch the space after the catch.':gap===0?'The catch is right at the line to gain.':'The catch is '+gap+' yd beyond the line to gain.'
- note.textContent=(runPlay?rushes[P][3]:call[4])+' '+coverages[D]+' '+distanceCue
+ note.textContent=trial?trial.hint:(runPlay?rushes[P][3]:call[4])+' '+coverages[D]+' '+distanceCue
  document.querySelector('#shell').textContent=front.value+' · '+D+'. '+coverages[D]
  document.querySelector('#focus').textContent=runPlay?rushes[P][3]:call[4]
  draw()
 }
 // Timed exchanges keep handoffs synchronized across shotgun and under-center sets.
 function pos(q,i,time=t){
+ if(trial)return PlayEngine.frameAt(trial,time).positions[i]
  const L=q.pts
  for(let j=1;j<L.length;j++){
    const [x,y]=L[j-1],dx=L[j][0]-x,dy=L[j][1]-y

@@ -4,7 +4,11 @@ This directory contains the parallel, buildless tactical frontend on the `play-l
 
 From this directory, run `python3 -m http.server 8080 --directory dist` and open [localhost](http://localhost:8080). Run `node tests/scenarios.cjs` to check the available matchups and analysis rules.
 
-## Try a first experiment
+## v10 simulation
+
+Use **Snap** for a planned release, or choose **Live snap** and tap **Throw now** to take control. Change playback speed before snapping for a slower read. Keep seed 7 and Cover 3, then compare the four presets. Expand Play breakdown for the actual event times and replay checksum. Open **Playbook** for all authored scenarios. Run `node tests/pilot.mjs` as well as the scenario suite. See [engine notes](engine/README.md).
+
+## Try a Playbook experiment
 
 1. Start with Trips right, Flood, Nickel 4-2-5 and Cover 3.
 2. Enable Separation and Passing windows. Scrub to 2.00 seconds and tap Y.

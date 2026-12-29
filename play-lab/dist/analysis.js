@@ -16,6 +16,7 @@ function windowGrade(lane,arrival){
 }
 function analyze(time,enabled){
  const at=(i,when)=>pos(paths[i],i,when)
+ if(trial)time=PlayEngine.frameAt(trial,time).tick/trial.hz
  const current=paths.map((_,i)=>at(i,time))
  const receivers=[6,7,8,9,10].filter(i=>!paths[i].blocking)
  const focus=receivers.includes(selected)?selected:call[0]
@@ -45,13 +46,18 @@ function analyze(time,enabled){
    if(i!==call[0]){
      for(let iter=0;iter<3;iter++)flight=Math.max(.28,Math.min(1.45,distance(origin,at(i,release+flight))/26))
    }
-   const end=at(i,release+flight)
+   let end=at(i,release+flight)
+   if(trial){
+     const now=at(i,release),prev=at(i,release-1/trial.hz)
+     flight=Math.max(22,Math.round(distance(origin,now)*trial.hz/23))/trial.hz
+     end=now.map((v,j)=>v+(v-prev[j])*trial.hz*flight)
+   }
    let lane=Infinity,arrival=Infinity,threat=-1,intercept=null
    for(let j=1;j<=24;j++){
      const k=j/24
      const ball=[origin[0]+(end[0]-origin[0])*k,origin[1]+(end[1]-origin[1])*k]
      // Mirror the illustrated pass arc. Only test the lane within reach.
-     if(1.5+16*k*(1-k)>3)continue
+     if(trial?1.4+14*k*(1-k)>2.6:1.5+16*k*(1-k)>3)continue
      for(const id of defenseIds){
        const gap=distance(ball,at(id,release+flight*k))
        if(j===24)arrival=Math.min(arrival,gap)

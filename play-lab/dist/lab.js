@@ -25,16 +25,17 @@ function draw(){
  line(T,col,2.4);line([-.5,.5].map(e=>[x-10*Math.cos(ang+e),y-10*Math.sin(ang+e)]).concat([[x,y]]),col,1,true)
  })
  g.restore()
+ if(trial)drawExperiment(pt,line)
  drawLayers(pt,u,F)
  if(selected>=0)highlight(pt,u)
  renderPlay(pt,u)
- clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===4?'▶ Replay':t?'▶ Resume':'▶ Snap'
+ clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===clipLength?'▶ Replay':t?'▶ Resume':'▶ Snap'
 }
-let last
-function tick(now){if(!run)return;t=Math.min(4,t+(now-last)*rate/1000);last=now;if(t===4)run=false;draw();if(run)frame=requestAnimationFrame(tick)}
+let clipLength=4,last
+function tick(now){if(!run)return;t=Math.min(clipLength,t+(now-last)*rate/1000);last=now;if(t===clipLength)run=false;draw();if(run)frame=requestAnimationFrame(tick)}
 let frame
 function stop(){run=false;cancelAnimationFrame(frame)}
-go.onclick=()=>{if(run)stop();else{if(t===4)t=0;run=true;last=performance.now();frame=requestAnimationFrame(tick)}draw()}
+go.onclick=()=>{if(run)stop();else{if(t===clipLength)t=0;run=true;last=performance.now();frame=requestAnimationFrame(tick)}draw()}
 back.onclick=()=>{stop();t=0;draw()}
 s.oninput=()=>{stop();t=s.value/100;draw()}
 speed.onclick=()=>{rate=rate===1?.5:rate===.5?.25:1;speed.textContent=rate+'× speed'}
@@ -107,4 +108,4 @@ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
  }
  tap=null
 }
-window.onresize=draw;new ResizeObserver(draw).observe(c)
+window.addEventListener('DOMContentLoaded',()=>{window.onresize=draw;new ResizeObserver(draw).observe(c)})
