@@ -15,6 +15,7 @@ document.querySelector('#clearLayers').onclick=()=>{
  for(const key of Object.keys(layers))setLayer(key,false)
  draw()
 }
+function timeAfterThrow(trace,tick){return trace.events.some(e=>e.type==='throw'&&e.tick<=tick)}
 function startLayers(pt,u,F){
  const active=Object.values(layers).some(Boolean)
  reading=active?analyze(t,layers):null
@@ -32,8 +33,11 @@ function startLayers(pt,u,F){
  set('windows',trial&&trial.frames.at(-1).tick/trial.hz<=t+.005&&trial.events.at(-1).type==='sack'?'Sacked before release':w?(t<.32?'Snap preview':t>=call[1]?'At release':'Throw now')+' · '+paths[focus].n+' '+w.grade.toLowerCase()+' · '+formatGap(w.arrival)+(trial?' estimated at lead point':' at arrival')+(w.lane<2?' · '+paths[w.threat].n+' near lane':''):'Windows · Run called. Choose a pass to compare targets.')
  const near=gaps[focus]
  set('space',near?paths[focus].n+' separation · '+formatGap(near.gap)+' to '+paths[near.defender].n:'Separation · Labels show yards to the nearest defender.')
- set('pressure',pressure?'QB · '+pressure.level+' · '+paths[pressure.defender].n+' '+formatGap(pressure.gap)+(pressure.closing?' and closing':''):paths.some(q=>q.rushing)?'Pressure · Ball released. Scrub back to the QB.':'Pressure · No rushers assigned.')
- if(!layers.heat)return
+ const frame=trial&&PlayEngine.frameAt(trial,t)
+ const after=frame?.minds&&!runPlay&&timeAfterThrow(trial,frame.tick)
+ const rushers=after?frame.minds.filter((_,i)=>paths[i].rushing):[]
+ set('pressure',after?'Ball away · '+rushers.filter(m=>m.detected!=null).length+' of '+rushers.length+' rushers recognized release.'+(pt?' Arrows show movement.':''):pressure?'QB · '+pressure.level+' · '+paths[pressure.defender].n+' '+formatGap(pressure.gap)+(pressure.closing?' and closing':''):paths.some(q=>q.rushing)?'Pressure · Ball released. Scrub back to the QB.':'Pressure · No rushers assigned.')
+ if(!pt||!layers.heat)return
  g.save()
  g.beginPath()
  for(const xy of [[-26.6,-40],[26.6,-40],[26.6,55],[-26.6,55]])g.lineTo(...pt(...xy))
@@ -72,7 +76,19 @@ function drawLayers(pt,u,F){
      segment(xy(+key),xy(near.defender),'#e5f7ff',+key===focus?2.3:1.2,[2,4])
    }
  }
- if(pressure){
+ if(layers.pressure&&trial&&!runPlay&&timeAfterThrow(trial,PlayEngine.frameAt(trial,t).tick)){
+   const f=PlayEngine.frameAt(trial,t)
+   for(const id of defenseIds.filter(i=>paths[i].rushing)){
+     const m=f.minds[id],pos=f.positions[id]
+     const tip=pt(pos[0]+m.v[0]*.5,pos[1]+m.v[1]*.5)
+     const [x,y]=xy(id),angle=Math.atan2(tip[1]-y,tip[0]-x)
+     const color=m.detected==null?'#ffc391':'#70e1ff'
+     ring([x,y],u*.95,color,true)
+     if(Math.hypot(x-tip[0],y-tip[1])<6)continue
+     segment([x,y],tip,color,2)
+     for(const k of [-.56,.56])segment(tip,[tip[0]-6*Math.cos(angle+k),tip[1]-6*Math.sin(angle+k)],color,2)
+   }
+ }else if(pressure){
    const color=pressure.gap<2?'#ff7468':pressure.gap<4?'#ffbd70':'#c3affe'
    ring(xy(5),u*2,color,true)
    for(const id of pressure.rush){

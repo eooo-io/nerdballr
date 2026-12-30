@@ -78,13 +78,14 @@ function paintPlayers(pt,u,view){
    g.quadraticCurveTo(0,-1.34,.42,-1.03);g.lineTo(.25,-.53);g.closePath()
    g.fillStyle=jersey;g.fill();g.strokeStyle=ink;g.lineWidth=.065;g.stroke()
    stroke(-.2,-.53,.2,-.53,ink,.08)
+   const raised=flight&&trial&&PlayEngine.frameAt(trial,t).minds?.[i].hands
    for(const side of [-1,1]){
      const swing=-side*pace
      const elbow=side*.49+face*.13*swing
      const hand=lineman?side*.47+face*.14:side*.41+face*.22*swing
-     const gloveY=lineman?(t?-.99:-.34):-.59-.34*Math.max(0,swing)
-     limb(side*.31,-1,elbow,-.74+.12*swing,.165,skin)
-     limb(elbow,-.74+.12*swing,hand,gloveY,.13,skin)
+     const gloveY=raised?-2.25:lineman?(t?-.99:-.34):-.59-.34*Math.max(0,swing)
+     limb(side*.31,-1,elbow,raised?-1.57:-.74+.12*swing,.165,skin)
+     limb(elbow,raised?-1.57:-.74+.12*swing,hand,gloveY,.13,skin)
      oval(hand,gloveY,.105,.115,'#edf5ff',.2,ink)
      oval(side*.34,-1.01,.19,.175,jersey,0,ink)
      stroke(side*.29,-.94,side*.44,-.98,ink,.05)
@@ -104,7 +105,7 @@ function paintPlayers(pt,u,view){
    stroke(.29,.09,.28,.26,'#afbec5',.04)
    g.restore()
  }
- if(flight && selected>=0 && (selected<5||selected>=11&&selected<15)){
+ if(flight && !trial && selected>=0 && (selected<5||selected>=11&&selected<15)){
    const [sx,sy]=pt(...paths[selected].pts[0])
    const [ex,ey]=pt(...paths[selected].pts.at(-1))
    stroke(sx,sy,ex,ey,'#071a20',4)

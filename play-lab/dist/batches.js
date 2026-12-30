@@ -72,7 +72,7 @@ globalThis.Batches=(()=>{
      rows.push({seed,a:measure(a,seed),b:measure(b,seed)})
      if(i%4===0)onProgress(i+1)
    }
-   return {format:'NerdBallr-17.1',source:'Simulated, uncalibrated',plan,rows,summary:summary(rows)}
+   return {format:'NerdBallr-18.0',source:'Simulated, uncalibrated',plan,rows,summary:summary(rows)}
  }
  return {controls,validate,measure,prepare,metrics,rate,summary,run,interval}
 })()

@@ -17,7 +17,7 @@ function buildTrial(){
    const name=paths[target].n
    phases.throw='Pass → '+name
    phases.catch='Caught · '+name
-   trial=PlayEngine.simulate({version:1,target,play:p.value,defense:d.value,paths,release,seed,disguise})
+   trial=PlayEngine.simulate({trace:true,version:1,target,play:p.value,defense:d.value,paths,release,seed,disguise})
    el('log10').hidden=true
    el('previous').textContent=previous?'Last · '+previous:''
    trial.plays=trial.events.filter(e=>phases[e.type])
@@ -52,7 +52,7 @@ function breakdown(){
    frame.ball.forEach(mix)
    for(const [x,y] of frame.positions){mix(x);mix(y)}
  }
- const lines=trial.plays.map(e=>(e.tick/trial.hz).toFixed(2)+' s · '+phases[e.type]+' — '+e.reason)
+ const lines=trial.events.filter(e=>phases[e.type]||['recognize','bat','plant','contest'].includes(e.type)).map(e=>(e.tick/trial.hz).toFixed(2)+' s · '+(phases[e.type]||paths[e.actor].n)+' — '+e.reason)
  lines.push('Replay '+checksum.toString(16).padStart(8,'0')+' · '+trial.frames.length+' frames')
  el('events10').textContent=lines.join('\n')
 }
@@ -67,7 +67,7 @@ function recap(frame){
     sack:who+' reached the QB before the throw. Try releasing earlier.',
     interception:who+' cut off the pass as it came within reach.',
     tackle:(caught?paths[call[0]].n+' caught it at '+(caught.tick/trial.hz).toFixed(2)+' s. ':'')+who+' stopped the '+(runPlay?'back':'receiver')+' at '+action.spot[1].toFixed(1)+' yd relative to the line.',
-    incomplete:paths[call[0]].n+' couldn’t reach the projected lead point. Watch the route break.'
+    incomplete:trial.events.some(e=>e.type==='bat')?who+' batted down the pass. Check the lane above the line.':trial.events.some(e=>e.type==='contest')?'Tight coverage reduced the catch radius.':paths[call[0]].n+' couldn’t reach the projected lead point. Watch the route break.'
    }[action.type]||action.reason
    if(!trial.logged){
      breakdown()
@@ -137,7 +137,7 @@ manualButton.onclick=()=>{
  timing.value=live?Math.round(when*100):310
  live=!live
  t=when
- selected=-1
+ if(!window.Minds?.enabled())selected=-1
  setup()
  go.click()
 }

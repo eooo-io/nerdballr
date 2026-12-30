@@ -11,6 +11,8 @@ function draw(){
  g.setTransform(k,0,0,k,0,0);g.fillStyle='#0c211f';g.fillRect(0,0,W,H)
  const perspective=trial&&!window.Designer?.active&&labCam.value!=='Tactical'
  if(perspective){
+   startLayers(null,0,0)
+   el("flight").textContent=trialBall(t)[0]
    drawExperiment(()=>[0,0],()=>{})
    Stadium.paint(g,W,H,labCam.value,trial,PlayEngine.frameAt(trial,t).tick,paths,selected<0?5:selected,labelsOn,hits,-1,zoom)
  }else{
@@ -37,10 +39,13 @@ function draw(){
  g.restore()
  if(trial)drawExperiment(pt,line)
  drawLayers(pt,u,F)
+ window.Minds?.overlay(pt,line,u)
  if(selected>=0&&!window.Designer?.active)highlight(pt,u)
  renderPlay(pt,u)
+ window.Minds?.bodies(pt,line)
  window.Designer?.paint(pt,line)
  }
+ window.Minds?.render()
  clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===clipLength?'▶ Replay':t?'▶ Resume':'▶ Snap'
 }
 let clipLength=4,last

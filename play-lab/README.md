@@ -4,6 +4,12 @@ This directory contains the parallel, buildless tactical frontend on the `play-l
 
 From this directory, run `python3 -m http.server 8080 --directory dist` and open [localhost](http://localhost:8080). Run `node tests/scenarios.cjs` to check the available matchups and analysis rules.
 
+## v18 · Watch the rush
+
+Choose Simulation, Trips right Flood against nickel Cover 3, seed 7, and release at 1.20 s. Turn on Cognition and select DE right. Jump to Read and switch to DT right at that same instant. The end has recognized the pass while the tackle is still fighting through traffic. Use Read again to see when the tackle reacts, then Plant to study his change of direction. Try 2.24 s for a deflection and 2.70 s for a sack. Use Tactical for the sight cone, velocity and body overlays.
+
+Run all suites on Node 22 or newer with `for f in tests/*; do node "$f" || exit 1; done`. Compare outcomes within one engine version. A saved setup replayed with new movement rules can produce a different outcome. See [model limits](engine/README.md) and the [v18–v30 roadmap](https://github.com/eooo-io/nerdballr/issues/93).
+
 ## v13 decision practice
 
 Open QB practice. These are separate, repeatable drills with standard formations, independent of edits in the lab. Change the audible, mark a defender if desired and snap. Freeze read stops at 1.20 s for the QB. Step in 0.05 s increments or go live. Tap an eligible receiver or use keys 1–5. Keys 6–8 scramble left, scramble right or throw away. Try half speed or real time for a deadline. A throwaway assumes a legal discard.

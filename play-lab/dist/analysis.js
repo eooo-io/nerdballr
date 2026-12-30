@@ -52,7 +52,7 @@ function readField(time,enabled,{paths,trial,selected,call,runPlay,carrier,pos})
    let end=at(i,release+flight)
    if(trial){
      const now=at(i,release),prev=at(i,release-1/trial.hz)
-     flight=Math.max(22,Math.round(distance(origin,now)*trial.hz/23))/trial.hz
+     flight=PlayEngine.flightTicks(origin,now,now.map((x,j)=>(x-prev[j])*trial.hz))/trial.hz
      end=now.map((v,j)=>v+(v-prev[j])*trial.hz*flight)
    }
    let lane=Infinity,arrival=Infinity,threat=-1,intercept=null
@@ -60,7 +60,7 @@ function readField(time,enabled,{paths,trial,selected,call,runPlay,carrier,pos})
      const k=j/24
      const ball=[origin[0]+(end[0]-origin[0])*k,origin[1]+(end[1]-origin[1])*k]
      // Mirror the illustrated pass arc. Only test the lane within reach.
-     if(trial?1.4+14*k*(1-k)>2.6:1.5+16*k*(1-k)>3)continue
+     if(trial?PlayEngine.passHeight(k,flight)>2.6:1.5+16*k*(1-k)>3)continue
      for(const id of defenseIds){
        const gap=distance(ball,at(id,release+flight*k))
        if(j===24)arrival=Math.min(arrival,gap)

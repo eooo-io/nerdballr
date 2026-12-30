@@ -4,7 +4,7 @@ for(const file of ['playbook','analysis','engine','drill'])vm.runInContext(fs.re
 const {build,review,choices,outcome,calls}=ctx.Drill
 const base={role:'qb',defense:'Cover 3',seed:7,mask:false,call:'Flood',look:'run'}
 const drill=build(base)
-for(const [tick,expected] of [[72,'Completion'],[99,'Incomplete'],[134,'Intercepted']]){
+for(const [tick,expected] of [[72,'Completion'],[99,'Incomplete'],[134,'Incomplete']]){
  const result=review(drill,'Y',tick,17)
  console.log(tick,outcome(result.own),result.feedback.title)
  assert(outcome(result.own).startsWith(expected))
@@ -13,6 +13,8 @@ for(const role of ['rb','lb'])for(const look of role==='lb'?['run','pass','fake'
  const d=build({...base,role,look})
  console.log(role,look,d.freeze,choices[role].map(c=>outcome(d.make(c,d.freeze))))
 }
+assert(drill.make('Y',134).event('bat'))
+assert(build({...base,defense:'Man free'}).make('Y',36).event('interception'))
 let count=0
 for(const defense of ['Cover 0','Cover 3','Man free'])for(const mask of [false,true])
 for(const seed of [7,13,21,42])for(const call of calls){

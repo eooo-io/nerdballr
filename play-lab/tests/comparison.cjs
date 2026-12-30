@@ -30,19 +30,21 @@ const example=pair(a,b,7)
 assert.equal(example.first.tick,72)
 assert.equal(example.first.label,'ball possession')
 assert.equal(example.changes.length,1)
-assert.equal(example.duration,217)
+assert.equal(example.duration,162)
 const [early,late]=example.sides
-assert.equal(late.last.tick,153)
-assert.equal(measure(late,217,8).phase,'Incomplete')
-assert.match(measure(early,217,8).phase,/Caught/)
+assert.equal(late.last.tick,162)
+assert.equal(measure(late,162,8).phase,'Incomplete')
+assert.match(measure(early,162,8).phase,/Caught/)
 assert.equal(measure(early,72,8).pressure,'Released')
 assert.match(measure(late,72,8).pressure,/Distant/)
-assert.equal(measure(late,217,8).window,'Tight at throw')
-assert.equal(measure(early,217,8).window,'Open at throw')
-for(let i=217;i>=0;i--){
- assert.equal(measure(early,i,8).frame.tick,i)
- assert.equal(measure(late,i,8).frame.tick,Math.min(153,i))
+assert.equal(measure(late,162,8).window,'Open at throw')
+assert.equal(measure(early,162,8).window,'Open at throw')
+for(let i=162;i>=0;i--){
+ assert.equal(measure(early,i,8).frame.tick,Math.min(155,i))
+ assert.equal(measure(late,i,8).frame.tick,Math.min(162,i))
 }
+const picked=make('Flood','Man free',60)
+assert.equal(measure(pair(picked,picked,7).sides[0],240,8).phase,'Intercepted')
 const draft=make()
 draft.doc.edits={8:{start:[12.5,-1],pace:1.25,route:[[6,2],[5,11]]},17:{task:'rush'}}
 const snap=structuredClone(draft)
@@ -52,7 +54,7 @@ assert.equal(edited.first.tick,0)
 assert.deepEqual(draft,snap)
 assert.deepEqual(edited.sides[0].trial,early.trial)
 assert.throws(()=>pair(a,make('Inside zone'),7))
-for(const [release,outcome] of [[224,'Intercepted'],[270,'Sacked']]){
+for(const [release,outcome] of [[224,'Incomplete'],[270,'Sacked']]){
  const side=pair(a,make('Flood','Cover 3',release),7).sides[1]
  assert.equal(measure(side,240,8).phase,outcome)
 }

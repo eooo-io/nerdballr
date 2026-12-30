@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm')
+for(const file of ['playbook','analysis','engine','batches'])vm.runInThisContext(fs.readFileSync('dist/'+file+'.js','utf8'))
+const config=Batches.prepare({play:'Flood',defense:'Cover 3',target:'Y',release:1.2})
+const run=(extra={})=>PlayEngine.simulate({...config,trace:true,seed:7,...extra})
+const r=run(),events=(rep,key)=>rep.events.filter(e=>e.type===key)
+const held=run({release:3.1})
+assert.equal(held.events.at(-1).type,'sack')
+assert.equal(events(held,'recognize').length,0)
+assert.deepEqual(r.frames.slice(0,72),held.frames.slice(0,72))
+assert.equal(r.frames[72].minds[13].qb,false)
+assert.equal(r.frames[72].minds[14].qb,true)
+assert.equal(r.frames[80].minds[13].state,'Fight block')
+assert.equal(r.frames[80].minds[14].state,'Brake and avoid QB')
+assert.equal(new Set(events(r,'recognize').map(e=>e.tick)).size,4)
+for(const i of [11,12,13,14]){
+ const minds=r.frames.map(f=>f.minds[i])
+ const {cue,delay,detected}=minds.at(-1)
+ assert(cue>72&&detected===cue+delay)
+ const plant=events(r,'plant').find(e=>e.actor===i).tick
+ assert(plant>detected)
+ assert(minds.slice(0,detected).every(m=>m.detected===null))
+ assert(minds.slice(0,plant).every(m=>m.state!=='Track pass'))
+ assert(minds.slice(0,127).every(m=>m.state!=='Pursue carrier'))
+ assert.equal(minds.at(-1).state,'Pursue carrier')
+}
+assert(r.frames[86].minds[12].v[1]<-4)
+assert(r.frames[105].minds[12].v[1]>0)
+assert(r.frames.some(f=>f.minds.some(m=>m.contact!=null)))
+assert(r.frames.some((f,j)=>j>0&&f.minds.some((m,i)=>m.energy>r.frames[j-1].minds[i].energy)))
+const bat=run({release:2.24})
+assert.equal(events(bat,'bat').length,1)
+assert(bat.frames.at(-1).minds[14].hands)
+assert.equal(bat.events.at(-1).type,'incomplete')
+assert.equal(events(bat,'sack').length,0)
+const contested=run({...Batches.prepare({play:'Flood',defense:'Man free',target:'Y',release:1.65})})
+assert.equal(events(contested,'contest').length,1)
+for(const extra of [{},{release:2.24},{release:3.1},{disguise:true,seed:21},{...Batches.prepare({play:'Inside zone',defense:'Cover 0',target:'Y',release:1.2})}]){
+ const rep=run(extra),lean=run({...extra,trace:false})
+ assert.deepEqual(rep.events,lean.events)
+ assert.deepEqual(rep.frames.map(({minds,...f})=>f),lean.frames)
+ for(const [j,f] of rep.frames.entries()){
+   assert.equal(f.minds.length,22)
+   for(const [i,m] of f.minds.entries()){
+     assert(m.energy>=.5&&m.energy<=1&&m.v.every(Number.isFinite))
+     if(j)assert(distance(m.v,rep.frames[j-1].minds[i].v)<1.5)
+   }
+ }
+}
+console.log('Sight, delayed recognition, engagement, braking, plant, pursuit, hands, contests, energy and trace parity passed')

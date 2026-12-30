@@ -51,7 +51,10 @@ function refresh(restart=true){
  el('kind').textContent=p.value in rushes?'RUN':'PASS'
  el('notice').textContent=before[1]!==p.value?'Switched to Flood for this formation.':before[3]!==d.value?'No nickelback in this front. Switched to Cover 3.':''
  stop()
- if(restart){t=0;selected=-1}
+ if(restart){
+   t=0
+   if(!globalThis.Minds?.enabled()||!experimental)selected=-1
+ }
  setup()
 }
 function applyMatch(values){

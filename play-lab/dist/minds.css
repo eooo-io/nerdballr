@@ -1,0 +1,18 @@
+#mindPanel{border:1px solid #416269;background:#101f26;border-radius:13px;padding:10px;margin:6px 0 10px;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+.mindHead,.mindStats,#mindSteps,.mindToggles{display:flex;align-items:center;gap:5px}
+.mindHead{justify-content:space-between}
+.mindHead small,#mindState,#mindLog{color:#caff66}
+#mindClose{background:none;border:none;width:36px;font-size:21px}
+#mindPlayer{margin:0;font-size:14px}
+#mindState{font-weight:750;margin:8px 0;font-size:16px}
+.mindStats>div{flex:1;background:#1a3039;border-radius:7px;padding:7px;font:11px system-ui;color:#b9d1da}
+.mindStats strong{display:block;font:bold 14px system-ui;color:#f2faff;margin-top:3px}
+#mindNext{margin:9px 0;min-height:36px}
+#mindSteps button,.mindToggles button{padding:0 6px;font-size:12px;flex:auto}
+#mindSteps button:disabled{opacity:.42}
+.mindToggles button[aria-pressed=true]{color:#87e8ff;border-color:#457782}
+#mindDetails summary{padding:12px 0 3px;color:#b6def2;cursor:pointer}
+#mindLog{white-space:pre-line;font:12px/1.6 monospace}
+#mindKey,#mindData{color:#b4cad2}
+.editing #mindToggle{display:none}
+@media(max-width:390px){#options #mindToggle,#options button{padding:0 4px;font-size:11px}#mindSteps button{padding-inline:3px}}

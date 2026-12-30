@@ -29,7 +29,7 @@ globalThis.Drill=(()=>{
      const decision={fake,at,action:qb?choice:null}
      if(role==='lb'&&choice!=='hold')decision.read=choice
      if(role==='rb'&&choice!=='hold')decision.lane=choices.rb.indexOf(choice)-1
-     const release=qb?at/60:fake?1.85:1.55
+     const release=qb?at/60:fake?2.0:1.4
      const trial=PlayEngine.simulate({...options,target,release,decision})
      const last=trial.frames.at(-1),end=trial.events.at(-1)
      const event=type=>trial.events.find(e=>e.type===type)
@@ -74,6 +74,10 @@ globalThis.Drill=(()=>{
      const detail=choice==='away'?'You gave up the down to avoid contact. This drill assumes a legal discard.': 'After you tuck the ball, defenders pursue the QB. Compare the opposite edge.'
      return {title:(tight?'Pressure close':'Room to throw')+' · '+label(choice),cue:rushCue,detail}
    }
+   if(event('bat')){
+     const key=event('bat').actor
+     return {key,title:'Pass batted down',cue:rushCue,detail:defender(key)+' reached the ball at '+sec(end.tick)+'. Check the throwing lane above the line.',cover}
+   }
    const near=nearest(points[target],points,defenseIds)
    const caught=event('catch'),pick=event('interception')
    const arrival=caught||pick||end
@@ -85,7 +89,7 @@ globalThis.Drill=(()=>{
    let detail=mark+defender(key)+' was '+yd(closest.gap)+' from the ball at '+sec(arrival.tick)+'. '
    if(pick)detail+='The defender reached the throw before '+choice+'.'
    else if(caught)detail+=caught.spot[1]>=10?'The catch cleared the yellow line.':'The catch was short of the yellow line. Check the room to run.'
-   else if(end.type!=='clip-end')detail+=choice+' was '+yd(distance(finish.ball,finish.positions[target]))+' from the projected pass. The QB leads the current direction, so check the route break.'
+   else if(end.type!=='clip-end')detail+=choice+' was '+yd(distance(finish.ball,finish.positions[target]))+' from the projected pass. '+(event('contest')?'Tight coverage reduced the catch radius.':'The QB leads the current direction, so check the route break.')
    return {title,cue:choice+' had '+yd(near.gap)+' of separation from '+defender(near.defender)+' at release. '+rushCue,detail,key,cover}
  }
  function review(drill,choice,at,mark){

@@ -94,7 +94,7 @@
    if(!result)return
    const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
    const a=document.createElement('a')
-   a.href=url;a.download='nerdballr-v17-'+result.plan.seed+'.json';a.click()
+   a.href=url;a.download='nerdballr-v18-'+result.plan.seed+'.json';a.click()
    setTimeout(()=>URL.revokeObjectURL(url),2000)
  }
  el('statsOpen').disabled=false

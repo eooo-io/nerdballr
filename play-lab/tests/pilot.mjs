@@ -12,7 +12,7 @@ function fixture(play,defense,seed,release=2.24,aimOffset=0){
 }
 const seen=new Map()
 for(const play of ['Flood','Inside zone'])for(const defense of ['Cover 3','Man free','Cover 0']){
- for(const release of play==='Flood'?[1.2,1.65,2.24,2.7,3.05]:[2.24]){
+ for(const release of play==='Flood'?[.6,1.2,1.65,2.24,2.7,3.05]:[2.24]){
   const config=fixture(play,defense,7,release)
   const trace=simulate(config)
   assert.deepEqual(simulate(config),trace)
@@ -29,7 +29,7 @@ for(const play of ['Flood','Inside zone'])for(const defense of ['Cover 3','Man f
 console.log([...seen.keys()])
 for(const event of ['catch','incomplete','interception','sack','handoff','tackle','zone-pickup','zone-release','engage','shed'])assert(seen.has(event),event)
 const baseline=fixture('Flood','Cover 3',7)
-for(const [release,outcome] of [[1.2,'catch'],[1.65,'incomplete'],[2.24,'interception'],[2.7,'sack']]){
+for(const [release,outcome] of [[1.2,'catch'],[1.65,'incomplete'],[2.24,'bat'],[2.7,'sack']]){
  const replay=simulate({...baseline,release})
  assert(replay.events.some(e=>e.type===outcome))
  for(const hz of [30,60,120]){
@@ -39,6 +39,8 @@ for(const [release,outcome] of [[1.2,'catch'],[1.65,'incomplete'],[2.24,'interce
    }
  }
 }
+const picked=simulate(fixture('Flood','Man free',7,.6))
+assert.equal(picked.events.at(-1).type,'interception')
 const wide=simulate({...baseline,release:1.2,aimOffset:25})
 assert.equal(wide.events.at(-1).type,'out')
 assert.equal(wide.frames.at(-1).owner,null)

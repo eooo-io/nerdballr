@@ -32,8 +32,9 @@ globalThis.ReplayCoach=(()=>{
    if(/cue|result|outcome|throw|timing|why.*(miss|pick|catch|complet|intercept)|handoff|caught|tackle|fake/.test(words)){
      const e=event('interception')||event('catch')||event('incomplete')||event('fake')||event('handoff')||end
      const f=trial.frames[e.tick]
-     if(e.type==='incomplete')return fact(e.tick,target,name(target)+' was '+distance(f.positions[target],f.ball).toFixed(2)+' yd from the ball. Catch radius is 1.4 yd.','The pass projects straight ahead from release. Try throwing after the route break.')
-     if(e.type==='interception')return fact(e.tick,e.actor,name(e.actor)+' reached the low pass intended for '+name(target)+'.','The engine checks defenders within 0.8 yd before awarding a catch. Try a different lane or earlier release.')
+     if(event('bat'))return fact(e.tick,event('bat').actor,name(event('bat').actor)+' batted down the pass.','Check the rusher between the release point and the receiver.')
+     if(e.type==='incomplete')return fact(e.tick,target,name(target)+' was '+distance(f.positions[target],f.ball).toFixed(2)+' yd from the ball. Catch radius is '+(event('contest')?'0.95 yd under tight coverage':'1.4 yd')+'.','The pass projects straight ahead from release. Try throwing after the route break.')
+     if(e.type==='interception')return fact(e.tick,e.actor,name(e.actor)+' reached the low pass intended for '+name(target)+'.','An aware, unblocked defender had the ball in reach before a catch. Try a different lane or earlier release.')
      if(e.type==='catch')return fact(e.tick,target,name(target)+' caught the ball '+e.spot[1].toFixed(1)+' yd from the line.','Compare this spot with the final gain. Yards after the catch depend on pursuit.')
      return fact(e.tick,e.actor,e.reason+'. '+Drill.outcome(rep)+'.')
    }

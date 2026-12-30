@@ -94,9 +94,10 @@ globalThis.Stadium=(()=>{
      shape(body,shirt);shape([body[0],body[1],body[2]],'#10273338')
      for(const side of [-1,1]){
        const swing=-side*stride*Math.sin(phase)
-       const elbow=joint(side*.42,block?.48:swing*.32,1.14+bob)
+       const raised=frame.minds?.[i].hands
+       const elbow=raised?joint(side*.4,.26,1.67):joint(side*.42,block?.48:swing*.32,1.14+bob)
        limb(joint(side*.3,lean,1.43+bob),elbow,.195,shirt)
-       limb(elbow,joint(side*.32,block?.77:swing*.32+.29,1.29+bob),.14,'#875849')
+       limb(elbow,raised?joint(side*.34,.25,2.38):joint(side*.32,block?.77:swing*.32+.29,1.29+bob),.14,'#875849')
      }
      const head=joint(0,lean+.05,1.71+bob)
      oval(head,k*.238,k*.235,dark);oval(head,k*.207,k*.20,offense?'#e4f2ee':'#283341')
