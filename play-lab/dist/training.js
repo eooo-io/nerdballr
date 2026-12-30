@@ -76,6 +76,7 @@
    countdown();progress();paint()
  }
  function recommend(){level.value=stats[+topic.value].level;load()}
+ el('skillOpen').disabled=false
  el('skillOpen').onclick=()=>{stop();draw();modal.showModal();recommend();modal.scrollTop=0}
  topic.onchange=recommend;level.onchange=()=>load()
  el('hint').onclick=()=>{assisted=true;el('clue').textContent=q.hint+' Assisted attempts are unscored.'}

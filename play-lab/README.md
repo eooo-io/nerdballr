@@ -62,3 +62,7 @@ Skill drills use the same simulator and tactical renderer as practice. Choose on
 ## v16 replay coach
 
 After a practice decision use Show cue, Coverage, Pressure or Separation. Each answer seeks to an observed frame. Compare alternative opens a different result for the same target when available, otherwise another branch. Behind QB toggles perspective. The local rule matcher covers a limited set of English questions. It stores no prompt history and does not contact an AI service. Run `node tests/evidence.cjs`.
+
+## v17 paired experiments
+
+Open Experiments, set a baseline and vary one input. Run up to 250 matched pairs in a dedicated worker. Cancel discards partial runs. Export JSON includes the exact plan, seeds, rows and uncertainty estimates. Recreate a result using the same settings, seed, count and engine version. Each run uses four-second clips and simplified player profiles. The results describe this uncalibrated model only. The table’s help explains denominators, Wilson intervals, approximate normal intervals, missing outcomes and conditional paired differences. Run `node tests/batches.cjs` for fixtures and sensitivity or `for f in tests/*; do node "$f" || exit 1; done` for all suites.

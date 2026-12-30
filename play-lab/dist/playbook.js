@@ -57,7 +57,7 @@ const coverages={
  'Zone blitz':'Five rush, three drop underneath and three protect the deep field.',
  'Nickel blitz':'The slot defender rushes. A safety rotates down to take the inside receiver.'
 }
-const front=document.querySelector('#front'),down=document.querySelector('#down'),yards=document.querySelector('#yards')
+const front=globalThis.document?.querySelector('#front'),down=globalThis.document?.querySelector('#down'),yards=globalThis.document?.querySelector('#yards')
 let call,runPlay,mirror,exchange,carrier
 let trial=null
 function authorPlay(F,P,D,personnel){

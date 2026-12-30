@@ -27,3 +27,17 @@
 #filmAnswer{color:#d8f6cd;line-height:1.55;font-size:14px}
 #filmCoach small{display:block;color:#aabfca;margin:8px 0}
 @media(min-width:851px){#practice .prField{position:sticky;top:0}}
+#drillModes #compareOpen{grid-column:auto}
+.studyGrid{display:grid;grid-template-columns: minmax(270px,32%) 1fr;gap:24px}
+#studyPlan{min-width:0;border:0;padding:0}
+#studyPlan legend,.variantTitle,#contrast{color:#caff66;font-weight:700}
+#studyPlan input{display:block;width:100%;margin-top:5px;height:44px;background:#1a252c;border:1px solid #3c515c;border-radius:10px;color:white;font:16px system-ui;padding:6px}
+#studyBar{width:100%;accent-color:#caff66}
+#summaryTable{font-size:14px;color:#c2d2d8}
+#summaryTable table{table-layout:fixed;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#summaryTable :is(th,td){text-align:right;padding:8px 4px;border-bottom:1px solid #31434d;overflow-wrap:anywhere}
+#summaryTable th:first-child{text-align:left}
+#summaryTable td{font-weight:bold;color:white}
+#summaryTable td:last-child{color:#caff66}
+#summaryTable span{display:block;font:12px/1.45 system-ui;color:#aec4d0;white-space:pre-line}
+@media(max-width:850px){.studyGrid{display:block}#summaryTable{font-size:12px}#summaryTable span{font-size:10px}#summaryTable :is(th,td){padding:6px 2px}}
