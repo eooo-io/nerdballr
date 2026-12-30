@@ -1,5 +1,8 @@
 ;(()=>{
  const modal=el('practice'),canvas=el('prCanvas'),role=el('prRole'),pace=el('prPace'),callBox=el('prCall')
+ const camera=el('prCam')
+ for(const mode of Stadium.modes)camera.add(new Option(mode))
+ camera.onchange=paint
  const mark=el('prMark'),choiceBox=el('prChoices'),seek=el('prSeek'),alt=el('prAlt')
  const {names,choices,label,sec,outcome}=Drill
  const pick=list=>list[Math.floor(Math.random()*list.length)]
@@ -32,6 +35,9 @@
    if(!view||!frame)return
    const {pt,u,c,g,path,W}=view
    const focus=spec.role==='lb'?18:spec.role==='rb'?10:5
+   if(camera.value!=='Tactical'){
+     Stadium.paint(g,W,view.H,camera.value,clip.trial,tick,paths,focus,labels,tags,review&&clip===report.own?report.feedback.key:+mark.value)
+   }else{
    const decision=review||stage==='finish'
    const target=names.includes(clip.choice)?clip.target:-1
    if(spec.role==='qb'&&!decision){
@@ -55,6 +61,7 @@
    }
    if(spec.role==='qb')ring(+mark.value,'#8cdfff')
    if(review&&clip===report.own)ring(report.feedback.key,'#ffae71')
+   }
    el('prClock').textContent=sec(tick)
    if(review)seek.value=tick
    if(stage==='reading'||stage==='frozen'){

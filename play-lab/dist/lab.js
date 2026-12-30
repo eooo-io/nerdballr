@@ -2,10 +2,18 @@ const [f,p,d,r,v,m,h,c,s,go,back,speed,note,clock]='f p d r v m h c s go back sp
 const g=c.getContext('2d'),tau=Math.PI*2
 let labelsOn=true
 let a=-.21,b=.84,t=0,run=false,rate=1,paths=[],drag
+const labCam=document.getElementById('labCam')
+for(const mode of Stadium.modes)labCam.add(new Option(mode))
+labCam.onchange=draw
 function draw(){
  let W=c.clientWidth,H=c.clientHeight,k=Math.min(devicePixelRatio,2)
  if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}
  g.setTransform(k,0,0,k,0,0);g.fillStyle='#0c211f';g.fillRect(0,0,W,H)
+ const perspective=trial&&!window.Designer?.active&&labCam.value!=='Tactical'
+ if(perspective){
+   drawExperiment(()=>[0,0],()=>{})
+   Stadium.paint(g,W,H,labCam.value,trial,PlayEngine.frameAt(trial,t).tick,paths,selected<0?5:selected,labelsOn,hits,-1,zoom)
+ }else{
  let A=Math.cos(a),B=Math.sin(a),F=Math.sin(b),u=zoom*Math.min((W-24)/(49*Math.abs(A)+37*Math.abs(B)),(H-62)/(F*(49*Math.abs(B)+37*Math.abs(A))))
  function pt(x,y,z=0){y-=7;return [W/2+panX*W+u*(x*A-y*B),H/2+panY*H-4-u*((x*B+y*A)*F+z*Math.cos(b))]}
  function line(points,color,width=1,fill=false){g.beginPath();points.forEach(q=>g.lineTo(...q));g.strokeStyle=g.fillStyle=color;g.lineWidth=width;fill?g.fill():g.stroke()}
@@ -32,6 +40,7 @@ function draw(){
  if(selected>=0&&!window.Designer?.active)highlight(pt,u)
  renderPlay(pt,u)
  window.Designer?.paint(pt,line)
+ }
  clock.value=t.toFixed(2);s.value=t*100;go.textContent=run?'Ⅱ Pause':t===clipLength?'▶ Replay':t?'▶ Resume':'▶ Snap'
 }
 let clipLength=4,last

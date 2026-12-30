@@ -66,3 +66,7 @@
  #prChoices[data-role=qb] button{max-height:44px}
  #prInstruction,#prAdvice,#prExplain,#prHelp{font-size:12px;margin:6px 0}
 }
+#practice .camera,#drillModes .camera{display:flex;align-items:center;gap:12px;grid-column:1/-1}
+.camera select{flex:1}
+.editing #drillModes .camera{display:none}
+@media(min-width:850px){#practice .camera{float:right;width:24%;margin:12px 0 0 8px;display:grid;gap:0}#practice .prSetup{overflow:hidden}}

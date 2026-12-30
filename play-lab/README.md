@@ -50,3 +50,7 @@ Use **Snap** for a planned release, or choose **Live snap** and tap **Throw now*
 ## Delivery
 
 Track [cycles v9–v17](https://github.com/eooo-io/nerdballr/issues/83) and record changes, test results and limitations in each issue. Deploy the contents of `dist` to the [private prototype](https://nerdballr-lab.eoooio.chatgpt.site) using the existing Sites project. The GitHub branch and hosting repository are separate. Verify file parity after publishing. Promotion to the default branch is a separate decision.
+
+## v14 field cameras
+
+Select a camera in Simulation or QB practice. Tracking and Helmet follow the selected player in Simulation or your practice position. Helmet looks downfield for offense and upfield for defense. Tactical is the default and handles editing and overlays. All cameras sample the same tick. The Canvas perspective prototype uses projected joints and depth sorting. Occlusion is approximate. See How to practice for drawing time and estimated RGBA buffer size. Run `node tests/cameras.cjs`.
