@@ -21,6 +21,11 @@ function pass(at){
  return ['Catch · '+name,hand(target,at)]
 }
 function renderPlay(pt,u){
+ hits=[]
+ paintPlayers(pt,u,{c,g,zoom,paths,t,pos,selected,hits,labelsOn,pass,call,metricLabel,flight:document.getElementById('flight')})
+}
+function paintPlayers(pt,u,view){
+ const {c,g,zoom,paths,t,pos,selected,hits,labelsOn,pass,call,flight}=view
  const size=Math.max(9,Math.min(19,u/zoom*1.66)*zoom)
  function oval(x,y,w,h,color,angle=0,edge=''){
    g.beginPath();g.ellipse(x,y,w,h,angle,0,tau);g.fillStyle=color;g.fill()
@@ -33,7 +38,6 @@ function renderPlay(pt,u){
    const [x,y]=pt(...pos(q,i)),[X,Y]=pt(...pos(q,i,t+.02))
    return {i,x,y,n:q.n,step:Math.hypot(X-x,Y-y)>.01?Math.sin(17*t+i):0}
  })
- hits=[]
  for(const q of players.sort((l,r)=>Number(l.i===selected)-Number(r.i===selected)||l.y-r.y)){
    const {i,x,y,n,step}=q
    const offense=i<11,lineman=i<5||(i>=11&&i<15),chosen=i===selected
@@ -100,7 +104,7 @@ function renderPlay(pt,u){
    stroke(.29,.09,.28,.26,'#afbec5',.04)
    g.restore()
  }
- if(selected>=0 && (selected<5||selected>=11&&selected<15)){
+ if(flight && selected>=0 && (selected<5||selected>=11&&selected<15)){
    const [sx,sy]=pt(...paths[selected].pts[0])
    const [ex,ey]=pt(...paths[selected].pts.at(-1))
    stroke(sx,sy,ex,ey,'#071a20',4)
@@ -108,12 +112,12 @@ function renderPlay(pt,u){
    oval(ex,ey,3,3,'white')
  }
  const [phase,xyz]=pass(t)
- document.getElementById('flight').textContent=phase
+ if(flight)flight.textContent=phase
  const ballPoint=([x,y,z],at=t)=>{const [X,Y]=pt(x,y,z);return [X+size*.54,Y-size*(.09+.28*Math.min(1,at/.32))]}
  const [x,y]=ballPoint(xyz)
  const radius=Math.max(8,size*.38)*1.2
  const occupied=[[x,y,radius,radius]]
- if(labelsOn){drawOffense(players,size,occupied);drawDefense(players,size,occupied)}
+ if(labelsOn){drawOffense(players,size,occupied,view);drawDefense(players,size,occupied,view)}
  g.save();g.lineCap='round'
  for(let i=12;i>0;i--){
    stroke(...ballPoint(pass(Math.max(0,t-i*.028))[1],Math.max(0,t-i*.028)),...ballPoint(pass(Math.max(0,t-(i-1)*.028))[1],Math.max(0,t-(i-1)*.028)),'rgba(255,215,89,'+(13-i)/15+')',4-i*.24)
@@ -129,7 +133,7 @@ function renderPlay(pt,u){
 }
 
 // Use screen-space labels so the letters stay upright at any camera angle.
-function drawDefense(players,size,boxes){
+function drawDefense(players,size,boxes,{c,g,hits,selected}){
  const W=c.clientWidth,H=c.clientHeight
  boxes.push([W-80,32,80,24],[W/2,H-23,W/2,16])
  for(const q of players)boxes.push([q.x,q.y-size*.75,size*.63,size])
@@ -169,7 +173,7 @@ function drawDefense(players,size,boxes){
 }
 
 const receiverNames={X:'Split end',Z:'Flanker',Y:'TE / Inside',H:'Slot'}
-function drawOffense(players,size,occupied){
+function drawOffense(players,size,occupied,{c,g,hits,selected,metricLabel}){
  const W=c.clientWidth,H=c.clientHeight
  const obstacles=players.map(q=>[q.x,q.y-size*.75,size*.63,size])
  obstacles.push([W/2,H-23,W/2,16],[85,32,85,25],[W-80,32,80,25])

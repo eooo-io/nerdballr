@@ -287,5 +287,5 @@ window.Designer=(()=>{
    try{localStorage.setItem('nerdballr.labels',String(labelsOn))}catch{}
  }
  try{if(localStorage.getItem('nerdballr.labels')==='false')labels(false)}catch{}
- return {apply,project:setProject,paint,get active(){return active}}
+ return {snapshot:()=>structuredClone(state()),saved:read,apply,project:setProject,paint,get active(){return active}}
 })()

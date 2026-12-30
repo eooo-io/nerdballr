@@ -2,9 +2,10 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1250px;background:#0b1115;color:#f2f6fa;font:15px system-ui;padding:0 16px 25px}header,.row,nav,footer{display:flex;align-items:center;gap:8px}header{height:64px;border-bottom:1px solid #293237;margin-bottom:16px}b{font:bold italic 25px Arial;letter-spacing:-1.4px}i,.on,#time{color:#caff66}small,label,header span{font: bold 11px monospace;letter-spacing:1px;color:#99acae}header span,nav button:last-child,#speed{margin-left:auto}button,select{background:#19242a;border:1px solid #344249;color:white;border-radius:10px;font:600 14px system-ui;padding:0 12px;height:44px;cursor:pointer}select{width:100%;margin-top:7px;letter-spacing:0}label{flex:1;min-width:0}label:first-child{flex:1.35}nav{padding:10px 0}nav button{font-size:13px}.on{background:#243421;border-color:#587538}canvas{width:100%;height:clamp(340px,51svh,700px);display:block;touch-action:none;cursor:grab}section{border:1px solid #35504c;border-radius:17px;overflow:hidden;background:#102723;position:relative}aside{position:absolute;bottom:10px;left:12px;background:#071713de;padding:7px 10px;border-radius:7px;font:11px monospace;pointer-events:none}em{color:#ff9974;font-style:normal}input{flex:1;min-width:40px;accent-color:#caff66;height:34px}#go{background:#caff66;color:#142113;width:112px;font-weight:800}#time{font:13px monospace}footer{margin-top:18px;border-top:1px solid #293237;padding-top:14px;line-height:1.5;color:#c5d2d3}footer small{color:#caff66;white-space:nowrap;margin-right:10px}svg{vertical-align:middle}button:hover{border-color:#caff66}@media(max-width:600px){body{padding:0 10px 20px}header{height:51px;margin-bottom:12px}select,button{padding:0 6px;font-size:12px}nav button{font-size:12px;flex:auto}label{letter-spacing:0;font-size:10px}footer{font-size:13px}canvas{height:48svh}}@media(orientation:landscape) and (max-height:520px){header,footer{display:none}body{display:grid;grid-template-columns:1fr 250px;gap:6px;padding:5px}section{grid-area:1/1/6/2}canvas{height:94svh}body>.row:first-of-type,nav{flex-wrap:wrap}label:first-child{flex-basis:100%}nav button{flex:auto}}
 </style>
-<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 11</span></header>
+<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 12</span></header>
 <div id="controls">
 <div class="row" id="modes"><button id="simulateMode">Simulation</button><button id="bookMode">Playbook</button><button id="editMode" disabled aria-pressed="false">✎ Edit play</button></div>
+<button id="compareOpen" hidden>Compare A / B</button>
 <div id="experiment" hidden>
 <div id="workbench" hidden>
 <div class="pair"><label>PLAYER<select id="actor"></select></label><label>ASSIGNMENT<select id="task"></select></label></div>
@@ -26,6 +27,37 @@
 <div class="distance"><label>DOWN<select id="down"></select></label><label>TO GO<select id="yards"></select></label></div>
 <div id="notice" role="status"></div>
 </div>
+<dialog id="compare" aria-labelledby="pairTitle">
+<div class="pairTop">
+<div><small id="pairInfo"></small><h2 id="pairTitle">Compare plays</h2></div>
+<button id="pinA">Pin current as A</button><button id="leavePair">Back to lab</button>
+</div>
+<div class="pairSources">
+<div class="choice" data-side="0"><strong>A</strong><select id="sourceA" aria-label="Variation A"></select><label>RELEASE (s)<input id="delayA" type="number" step=".01" min=".60" max="3.10" aria-label="Release A in seconds"></label></div>
+<div class="choice" data-side="1"><strong>B</strong><select id="sourceB" aria-label="Variation B"></select><label>RELEASE (s)<input id="delayB" type="number" step=".01" min=".60" max="3.10" aria-label="Release B in seconds"></label></div>
+</div>
+<div id="pairError" role="alert"></div>
+<details id="diff"><summary id="diffTitle"></summary><div id="diffList"></div></details>
+<div class="pairBar">
+<div id="views" role="group" aria-label="Field layout"><button data-view="both">Both</button><button data-view="A">A only</button><button data-view="B">B only</button></div>
+<select id="track" aria-label="Track player"></select>
+<button id="ghost" aria-pressed="true">Ghost paths</button><button id="pairLabels" aria-pressed="true">Labels on</button>
+<button id="closer" aria-pressed="false">Zoom in</button>
+</div>
+<div id="fields" data-view="both">
+<div data-side="0"><canvas id="fieldA" aria-label="Field A"></canvas><div class="badge"><strong>A</strong><span id="phaseA"></span></div></div>
+<div data-side="1"><canvas id="fieldB" aria-label="Field B"></canvas><div class="badge"><strong>B</strong><span id="phaseB"></span></div></div>
+</div>
+<div id="transport">
+<button id="pairReset" aria-label="Rewind both">↺</button><button id="pairGo">▶ Play both</button><button id="pairRate">1×</button>
+<output id="pairClock"></output><input type="range" min="0" value="0" step="1" id="pairTime" aria-label="Shared replay time">
+<button id="priorFrame" aria-label="Previous frame">−1</button><button id="nextFrame" aria-label="Next frame">+1</button>
+</div>
+<div id="discovery"><span id="prediction">Where will you see the first difference?</span><button id="reveal">Show first change</button></div>
+<table id="reads"><thead><tr><th>At this frame</th><th>A</th><th>B</th></tr></thead>
+<tbody><tr><th id="moveTitle">From start</th><td></td><td></td></tr><tr><th id="gapTitle">Separation</th><td></td><td></td></tr><tr><th>QB pressure</th><td></td><td></td></tr><tr><th id="windowTitle">Window</th><td></td><td></td></tr><tr><th>Play status</th><td></td><td></td></tr></tbody></table>
+<p id="pairHelp">Solid lines trace the tracked player and ball. Dashed lines show the other play. Tracking a lineman, QB or defender keeps the reads on A’s target. Both use the current seed, even for saved copies. An earlier finish holds its last frame. Window estimates freeze at release.</p>
+</dialog>
 <dialog id="adjustments">
 <form method="dialog"><h2 id="tuneTitle">Adjust player</h2>
 <label>POSITION OR ROUTE POINT<select id="node"></select></label>
@@ -145,4 +177,4 @@ nav button:last-child{margin:0}nav{display:grid;grid-template-columns:1fr 1fr;pa
 button,select{padding:0 5px}#go{width:auto;flex:1}body>.row:first-of-type{gap:4px}select{margin-top:2px}
 }
 </style>
-<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><link rel="stylesheet" href="designer.css"><script src="variation.js"></script><script src="designer.js"></script><script src="experiment.js"></script></html>
+<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><link rel="stylesheet" href="designer.css"><script src="variation.js"></script><script src="designer.js"></script><script src="experiment.js"></script><link rel="stylesheet" href="compare.css"><script src="comparison.js"></script><script src="compare.js"></script></html>

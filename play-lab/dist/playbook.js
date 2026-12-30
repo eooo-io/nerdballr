@@ -60,9 +60,8 @@ const coverages={
 const front=document.querySelector('#front'),down=document.querySelector('#down'),yards=document.querySelector('#yards')
 let call,runPlay,mirror,exchange,carrier
 let trial=null
-function setup(){
- trial=null
- const F=f.value,P=p.value,D=d.value
+function authorPlay(F,P,D,personnel){
+ let call,runPlay,mirror,exchange,carrier,paths
  mirror=typeof formations[F]==='string'?-1:1
  const set=formations[mirror<0?formations[F]:F].map(q=>q.slice())
  runPlay=Object.hasOwn(rushes,P)
@@ -81,7 +80,7 @@ function setup(){
    paths.push({n,pts:points.map(([x,y])=>[x*mirror,y]),job,speed,times})
  }
  const meet=[counter?1:toss?5:0,Math.min(-3.3,qb[1]-.25)]
- const frontNames=fronts[front.value][0].split(' '),odd=frontNames[1]==='NT'
+ const frontNames=fronts[personnel][0].split(' '),odd=frontNames[1]==='NT'
  const lineNames=['LT','LG','C','RG','RT']
  for(let j=0;j<5;j++){
    const x=(j-2)*2,pull=(P==='Power right'&&j===1)||(counter&&j===3)
@@ -135,7 +134,7 @@ function setup(){
      paths.at(-1).blocking=code==='block'||code==='fake'
    }
  }
- const strength=front.value.startsWith('Base')?7:front.value.startsWith('Dime')?5:6
+ const strength=personnel.startsWith('Base')?7:personnel.startsWith('Dime')?5:6
  const rushX=odd?[-4.5,0,4.5,-8]:[-5,-1.7,1.7,5]
  for(const [j,n] of frontNames.entries()){
    const x=rushX[j],edge=Math.abs(x)>3
@@ -143,7 +142,7 @@ function setup(){
      runPlay?(edge?'Set the edge and turn the runner back inside.':'Hold your gap against the run and squeeze the running lane.'):
      edge?'Rush outside the tackle and keep the QB in the pocket.':'Attack the inside protection and push the pocket back.',4)
  }
- const roles=fronts[front.value][1].split(' ')
+ const roles=fronts[personnel][1].split(' ')
  if(D==='Tampa 2'&&roles[3]==='DB') [roles[3],roles[4]]=[roles[4],roles[3]]
  const align=[[X[0],5],[Z[0],5],[Math.max(7,Y[0]-1),4],[H[0]<-5?-7:3,5],[-4,5],[0,13],[-10,11]]
  if(strength===7)align[2]=[7,3.8]
@@ -183,7 +182,7 @@ function setup(){
    let times=null
    if(runPlay){
      const runner=paths[carrier]
-     const pursuit=pos(runner,carrier,3.15)
+     const pursuit=authoredPosition(runner,carrier,3.15)
      points=[[start[0]*.78+points[0][0]*.22,start[1]*.78+points[0][1]*.22],[pursuit[0]*mirror+(j-3)*1.25,pursuit[1]+(j>=5?3:0)]]
      times=[0,delay?1.35:.65]
      job=job.split('.')[0]+'. Once you read the run, '+(j>=5?'take a deep angle to prevent a breakaway.':j<2?'close from outside and force the runner inside.':'pursue the ball and fill the running lane.')
@@ -192,6 +191,12 @@ function setup(){
    paths.at(-1).rushing=blitz
  }
  for(let id=11;id<15;id++)paths[id].rushing=true
+ return {call,runPlay,mirror,exchange,carrier,paths}
+}
+function setup(){
+ trial=null
+ const P=p.value,D=d.value
+ ;({call,runPlay,mirror,exchange,carrier,paths}=authorPlay(f.value,P,D,front.value))
  if(typeof buildTrial==='function')buildTrial()
  updateCoach()
  const catchDepth=runPlay?0:pos(paths[call[0]],call[0],call[2])[1]
@@ -205,6 +210,9 @@ function setup(){
 // Timed exchanges keep handoffs synchronized across shotgun and under-center sets.
 function pos(q,i,time=t){
  if(trial)return PlayEngine.frameAt(trial,time).positions[i]
+ return authoredPosition(q,i,time)
+}
+function authoredPosition(q,i,time){
  const L=q.pts
  for(let j=1;j<L.length;j++){
    const [x,y]=L[j-1],dx=L[j][0]-x,dy=L[j][1]-y

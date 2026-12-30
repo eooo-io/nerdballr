@@ -1,0 +1,89 @@
+#compareOpen{display:none;grid-column:1/-1}
+.sim #controls #compareOpen:not([hidden]){display:block;color:#9be5ff;border-color:#42798b;background:#112c37;font-size:14px;letter-spacing:.3px}
+.inPair{overflow:hidden}
+#compare{background:#0b141a;color:#eff8fc;width:min(97vw,1760px);max-width:100vw;max-height:98dvh;border:1px solid #354952;border-radius:20px;padding:15px 20px;overscroll-behavior:contain}
+#compare::backdrop{background:#020a10e8}
+#compare h2{margin:2px 0 0;font-size:22px;letter-spacing:-.7px}
+#pairInfo{font-size:11px;color:#a6bbc5}
+.pairTop,.pairBar,#views,.choice,#transport,#discovery{display:flex;gap:7px;align-items:center}
+.pairTop>div,#views,#prediction{margin-right:auto}
+#compare button{font-size:13px;padding:0 12px;white-space:nowrap}
+#compare button:disabled{opacity:.42}
+#compare button[aria-pressed=true]{color:#ceff86;border-color:#739b50;background:#223623}
+.pairSources,#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pairSources{margin:12px 0 6px}
+#compare [data-side="0"]{--tone:#caff66}
+#compare [data-side="1"]{--tone:#6bdefd}
+#compare strong{color:var(--tone);font-size:18px;padding:0 4px}
+.choice label:not([hidden]){display:flex;align-items:center;gap:5px;flex:none}
+#compare select,.choice input{margin:0;min-width:0;height:42px}
+.choice input{width:80px;color:#eff8fc;background:#19242a;border:1px solid #344249;border-radius:9px;padding:5px;font:600 15px monospace}
+#diff{padding:7px 2px;color:#d0dfeb;font-size:14px}
+#diff summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#diffList{line-height:1.55;max-height:125px;overflow:auto;overflow-wrap:anywhere;color:#a6bbc5}
+#pairError{color:#ffce85;font-size:13px}
+.pairBar{margin:5px 0 10px}
+#compare #track{width:105px;padding:0 4px}
+#fields>div{position:relative;min-width:0;border:1px solid color-mix(in srgb,var(--tone) 42%,#112029);border-radius:13px;overflow:hidden}
+#fields canvas{width:100%;height:clamp(310px,49dvh,800px);touch-action:auto;cursor:default}
+#fields:not([data-view=both]){grid-template-columns:1fr}
+#fields[data-view=A]>div+div,#fields[data-view=B]>div:first-child{display:none}
+.badge{position:absolute;top:6px;left:6px;background:#081512f2;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;font-size:13px}
+#transport{margin-top:8px;font:13px monospace}
+#compare #pairGo{background:#caff66;color:#13210c;min-width:105px}
+#pairClock{white-space:nowrap}
+#pairTime{flex:1}
+#discovery{font-size:14px;margin:6px 0;color:#ccdae2}
+#compare #reveal{color:#9be5ff}
+#reads{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;font-variant-numeric:tabular-nums}
+#reads th,#reads td{text-align:left;padding:7px 10px;border-top:1px solid #2a3840}
+#reads th{color:#b4c5cf;font-weight:500}
+#reads thead th:nth-child(2),#reads .different td:nth-child(2){color:#caff66}
+#reads thead th:last-child,#reads .different td:last-child{color:#6bdefd}
+#reads .different{background:#17242c}
+#pairHelp{color:#9eafb8;font-size:13px;line-height:1.45}
+@media(max-width:850px){
+ #compare{width:100%;max-height:100dvh;border-radius:0;padding:10px}
+ #compare button{font-size:12px;padding:0 7px}
+ .pairBar,#transport{flex-wrap:wrap}
+ .choice label:not([hidden]){display:block;letter-spacing:0;font-size:10px}
+ .choice input{display:block;width:70px}
+ #fields canvas{height:clamp(230px,46dvh,520px)}
+}
+@media(max-width:680px){
+ #compare h2{font-size:17px}
+ #pairInfo{font-size:9px;letter-spacing:0}
+ .pairSources{gap:4px;margin-top:8px}
+ .choice{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px}
+ .choice label:not([hidden]){display:flex;grid-column:1/-1;justify-content:space-between}
+ #compare .choice input{max-width:87px;height:36px;font-size:16px}
+ #compare select{padding-inline:3px;font-size:13px}
+ #compare .choice select{font-size:14px}
+ #diff{font-size:12px}
+ #views{flex:1;gap:4px}
+ #views button,.pairBar>button{flex:auto}
+ #fields{gap:4px}
+ #fields[data-view=both] canvas{height:clamp(178px,28dvh,310px)}
+ #fields:not([data-view=both]) canvas{height:clamp(250px,39dvh,480px)}
+ .badge{font-size:10px;gap:2px;padding:2px 3px}
+ #compare .badge strong{font-size:13px}
+ #pairClock{font-size:11px;margin-left:auto}
+ #transport{gap:4px}
+ #pairTime{flex-basis:65%;order:1}
+ #priorFrame,#nextFrame{order:2}
+ #reads,#discovery{font-size:12px}
+ #reads th,#reads td{padding:7px 3px}
+ #compare #pairGo{min-width:87px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #fields canvas{height:65dvh}
+}
+#compare #track{width:125px}
+@media(max-height:520px) and (orientation:landscape){
+ #transport{padding:4px 0}
+ #fields canvas{height:60dvh}
+}
+@media(max-width:680px){
+ #compare #track{width:112px}
+ #fields:not([data-view=both]) canvas{height:clamp(245px,35dvh,460px)}
+}

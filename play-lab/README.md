@@ -4,6 +4,14 @@ This directory contains the parallel, buildless tactical frontend on the `play-l
 
 From this directory, run `python3 -m http.server 8080 --directory dist` and open [localhost](http://localhost:8080). Run `node tests/scenarios.cjs` to check the available matchups and analysis rules.
 
+## v12 synchronized comparison
+
+In Simulation or Edit play, open **Compare A / B**. Choose the original setup, current draft or any two local saves for this play. The original uses the current defensive call, disguise and release, with no roster edits. For an untouched Flood play, B offers a timing example. Editing release times here affects only the comparison. **Pin current as A** keeps a snapshot of the lab draft for this play until unpinned or reloaded. Go back to the lab, change an assignment or defense and reopen Compare.
+
+Both runs use the current seed and the same overhead projection. The common integer clock advances at 60 ticks per simulated second. The shorter trace holds its last frame. **Show first change** seeks to the first recorded difference in positions, ball, possession or terminal state. The analysis table highlights different displayed values. Pressure and window estimates use the same heuristics as Simulation. They draw on projected frames and may differ ahead of a visible movement. From start measures straight-line displacement. Track any player to compare their movement and the ball against dashed ghost paths.
+
+On phones choose Both for a paired view or switch between A only and B only without resetting the clock. On a keyboard use the shared slider, arrow keys and Home/End. Run `node tests/comparison.cjs` to validate symmetric inputs, reverse scrubbing, held frames, immutable saved inputs, outcomes and first divergence.
+
 ## v11 editor
 
 Choose Simulation, pick the parent matchup and press **Edit play**. Select a player from the roster or drag their figure. **Draw route** takes a drag for a new path or taps for successive waypoints. Arrow keys move by half a yard, Shift plus arrow by two yards. In drawing mode arrows append waypoints. **Adjust** accepts precise coordinates and changes speed, lateral motion and release timing. Use **Assignment** for a new target, a block, man coverage, a zone drop or a blitz. **Run** starts playback. **Labels** switches all 22 tags and jersey abbreviations together across both modes.

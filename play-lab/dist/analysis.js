@@ -15,6 +15,9 @@ function windowGrade(lane,arrival){
  return 'Open'
 }
 function analyze(time,enabled){
+ return readField(time,enabled,{paths,trial,selected,call,runPlay,carrier,pos})
+}
+function readField(time,enabled,{paths,trial,selected,call,runPlay,carrier,pos}){
  const at=(i,when)=>pos(paths[i],i,when)
  if(trial)time=PlayEngine.frameAt(trial,time).tick/trial.hz
  const current=paths.map((_,i)=>at(i,time))
