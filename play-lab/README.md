@@ -54,3 +54,7 @@ Track [cycles v9–v17](https://github.com/eooo-io/nerdballr/issues/83) and reco
 ## v14 field cameras
 
 Select a camera in Simulation or QB practice. Tracking and Helmet follow the selected player in Simulation or your practice position. Helmet looks downfield for offense and upfield for defense. Tactical is the default and handles editing and overlays. All cameras sample the same tick. The Canvas perspective prototype uses projected joints and depth sorting. Occlusion is approximate. See How to practice for drawing time and estimated RGBA buffer size. Run `node tests/cameras.cjs`.
+
+## v15 skill drills
+
+Skill drills use the same simulator and tactical renderer as practice. Choose one of eight topics. Rookie is untimed. The next four levels allow 20, 12, 8 and 5 seconds. Veteran adds disguises, Pro varies timing and Coordinator gives the shortest read. Three consecutive correct answers at your earned level advance that skill. Optional hints and retries are practice only. Guest scores live on this device. Reset them under My progress. The two-minute exercise is a clock-management situation with stated assumptions, separate from the field clock. Run `node tests/skills.cjs`.
