@@ -7,6 +7,33 @@
  const {names,choices,label,sec,outcome}=Drill
  const pick=list=>list[Math.floor(Math.random()*list.length)]
  let spec,drill,stage,tick,clip,report,request,serial=0,tags=[],labels=true,live=false
+ let cited=null
+ function clearCoach(){
+   cited=null
+   el('filmQuery').value=el('filmAnswer').textContent=''
+   el('filmCompare').textContent=report&&clip!==report.own?'Return to my call':'Compare alternative'
+ }
+ function explain(query){
+   const evidence=ReplayCoach.answer(drill,clip,query)
+   cited=evidence.id
+   scrub(evidence.tick)
+   el('filmAnswer').textContent='Recorded · '+sec(tick)+' · '+evidence.observed+(evidence.estimate?' Coaching note · '+evidence.estimate:'')
+ }
+ for(const button of document.querySelectorAll('#filmCoach .coachKeys:first-of-type button')){
+   button.onclick=()=>explain(button.textContent==='Show cue'?'cue':button.textContent)
+ }
+ el('askFilm').onsubmit=e=>{e.preventDefault();explain(el('filmQuery').value);el('filmQuery').value=''}
+ el('filmAngle').onclick=()=>{
+   camera.value=camera.value==='Behind QB'?'Tactical':'Behind QB'
+   paint()
+ }
+ el('filmCompare').onclick=()=>{
+   const reps=[report.own,...report.alternatives]
+   const index=clip===report.own?Math.max(1,reps.findIndex((r,i)=>i>0&&r.choice===clip.choice&&!!r.event('catch')!==!!clip.event('catch'))):0
+   alt.value=index
+   reviewClip(reps[index],false)
+   explain('cue')
+ }
  const playing=()=>['reading','finish','replay'].includes(stage)
  function cancel(){
    serial++
@@ -29,6 +56,7 @@
  }
  function paint(){
    if(!modal.open||!clip)return
+   el('filmAngle').textContent=camera.value==='Behind QB'?'Tactical view':'Behind QB'
    const review=stage==='review'||stage==='replay'
    const {paths}=drill,frame=clip.trial.frames[tick]
    const view=fieldView(canvas,[0,7])
@@ -36,7 +64,7 @@
    const {pt,u,c,g,path,W}=view
    const focus=spec.role==='lb'?18:spec.role==='rb'?10:5
    if(camera.value!=='Tactical'){
-     Stadium.paint(g,W,view.H,camera.value,clip.trial,tick,paths,focus,labels,tags,review&&clip===report.own?report.feedback.key:+mark.value)
+     Stadium.paint(g,W,view.H,camera.value,clip.trial,tick,paths,focus,labels,tags,review?(cited??(clip===report.own?report.feedback.key:-1)):+mark.value)
    }else{
    const decision=review||stage==='finish'
    const target=names.includes(clip.choice)?clip.target:-1
@@ -60,7 +88,7 @@
      g.strokeStyle=color;g.lineWidth=2.2;g.stroke()
    }
    if(spec.role==='qb')ring(+mark.value,'#8cdfff')
-   if(review&&clip===report.own)ring(report.feedback.key,'#ffae71')
+   if(review)ring(cited??(clip===report.own?report.feedback.key:-1),'#ffae71')
    }
    el('prClock').textContent=sec(tick)
    if(review)seek.value=tick
@@ -92,6 +120,7 @@
  }
  function reset(shuffle=false){
    cancel();tick=0;stage='ready';live=false;report=null
+   clearCoach()
    if(shuffle){
      const previous=spec
      const defense=pick(['Cover 3','Man free','Cover 0'].filter(v=>v!==previous?.defense))
@@ -151,15 +180,20 @@
    el('prVerdict').textContent=coverage+feedback.title+(own.event('throw')?' · '+outcome(own):'')
    el('prAdvice').textContent=[feedback.cue,feedback.detail,feedback.cover,feedback.compare].filter(Boolean).join(' ')
    alt.replaceChildren(...[own,...alternatives].map((rep,i)=>new Option((!i?'Your call · ':'')+label(rep.choice)+' · '+sec(rep.at)+' · '+outcome(rep),i)))
+   el('prVerdict').dataset.own=el('prVerdict').textContent
    reviewClip(own,false)
  }
  function reviewClip(rep,fromSnap){
    cancel();clip=rep;stage='review'
+   clearCoach()
+   el('prAdvice').hidden=rep!==report.own
+   if(rep!==report.own)el('prVerdict').textContent='Simulated alternative · '+outcome(rep)
+   else el('prVerdict').textContent=el('prVerdict').dataset.own
    seek.max=rep.last.tick
    tick=fromSnap?0:rep.last.tick
    const at=Math.min(rep.at,rep.last.tick)
    const note=rep===report.own?'Your call':'Alternative'
-   el('prExplain').textContent=note+' · '+label(rep.choice)+' at '+sec(at)+' → '+outcome(rep)+'. '+(rep.event('sack')&&rep.at>=rep.last.tick?'The rush arrived before the throw.':'')+(report.feedback.key!=null&&rep===report.own?' Orange marks the defender closest to the ball at the end of the throw.':'')
+   el('prExplain').textContent=note+' · '+label(rep.choice)+' at '+sec(at)+' → '+outcome(rep)+'. '+(rep.event('sack')&&rep.at>=rep.last.tick?'The rush arrived before the throw.':'')+(report.feedback.key!=null&&rep===report.own?' Orange marks the key defender until you select a coaching cue.':'')
    el('prCue').textContent='Decision'
    update()
    if(fromSnap)replay()
@@ -226,6 +260,6 @@
  }
  el('practiceOpen').disabled=false
  el('prExit').onclick=()=>modal.close()
- modal.onclose=()=>{cancel();document.body.classList.remove('inPair')}
+ modal.onclose=()=>{clearCoach();cancel();document.body.classList.remove('inPair')}
  new ResizeObserver(paint).observe(canvas)
 })()

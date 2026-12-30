@@ -58,3 +58,7 @@ Select a camera in Simulation or QB practice. Tracking and Helmet follow the sel
 ## v15 skill drills
 
 Skill drills use the same simulator and tactical renderer as practice. Choose one of eight topics. Rookie is untimed. The next four levels allow 20, 12, 8 and 5 seconds. Veteran adds disguises, Pro varies timing and Coordinator gives the shortest read. Three consecutive correct answers at your earned level advance that skill. Optional hints and retries are practice only. Guest scores live on this device. Reset them under My progress. The two-minute exercise is a clock-management situation with stated assumptions, separate from the field clock. Run `node tests/skills.cjs`.
+
+## v16 replay coach
+
+After a practice decision use Show cue, Coverage, Pressure or Separation. Each answer seeks to an observed frame. Compare alternative opens a different result for the same target when available, otherwise another branch. Behind QB toggles perspective. The local rule matcher covers a limited set of English questions. It stores no prompt history and does not contact an AI service. Run `node tests/evidence.cjs`.

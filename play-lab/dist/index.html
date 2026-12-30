@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1250px;background:#0b1115;color:#f2f6fa;font:15px system-ui;padding:0 16px 25px}header,.row,nav,footer{display:flex;align-items:center;gap:8px}header{height:64px;border-bottom:1px solid #293237;margin-bottom:16px}b{font:bold italic 25px Arial;letter-spacing:-1.4px}i,.on,#time{color:#caff66}small,label,header span{font: bold 11px monospace;letter-spacing:1px;color:#99acae}header span,nav button:last-child,#speed{margin-left:auto}button,select{background:#19242a;border:1px solid #344249;color:white;border-radius:10px;font:600 14px system-ui;padding:0 12px;height:44px;cursor:pointer}select{width:100%;margin-top:7px;letter-spacing:0}label{flex:1;min-width:0}label:first-child{flex:1.35}nav{padding:10px 0}nav button{font-size:13px}.on{background:#243421;border-color:#587538}canvas{width:100%;height:clamp(340px,51svh,700px);display:block;touch-action:none;cursor:grab}section{border:1px solid #35504c;border-radius:17px;overflow:hidden;background:#102723;position:relative}aside{position:absolute;bottom:10px;left:12px;background:#071713de;padding:7px 10px;border-radius:7px;font:11px monospace;pointer-events:none}em{color:#ff9974;font-style:normal}input{flex:1;min-width:40px;accent-color:#caff66;height:34px}#go{background:#caff66;color:#142113;width:112px;font-weight:800}#time{font:13px monospace}footer{margin-top:18px;border-top:1px solid #293237;padding-top:14px;line-height:1.5;color:#c5d2d3}footer small{color:#caff66;white-space:nowrap;margin-right:10px}svg{vertical-align:middle}button:hover{border-color:#caff66}@media(max-width:600px){body{padding:0 10px 20px}header{height:51px;margin-bottom:12px}select,button{padding:0 6px;font-size:12px}nav button{font-size:12px;flex:auto}label{letter-spacing:0;font-size:10px}footer{font-size:13px}canvas{height:48svh}}@media(orientation:landscape) and (max-height:520px){header,footer{display:none}body{display:grid;grid-template-columns:1fr 250px;gap:6px;padding:5px}section{grid-area:1/1/6/2}canvas{height:94svh}body>.row:first-of-type,nav{flex-wrap:wrap}label:first-child{flex-basis:100%}nav button{flex:auto}}
 </style>
-<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 15</span></header>
+<header><svg width="35" height="32" viewBox="0 0 35 32"><path fill="#caff66" d="M0 28L8 4h7l6 13 4-13h9l-8 24h-8l-6-13-4 13Z"/></svg><b>Nerd<i>Ballr</i></b><span>PLAY LAB &nbsp; / &nbsp; 16</span></header>
 <div id="controls">
 <div class="row" id="modes"><button id="simulateMode">Simulation</button><button id="bookMode">Playbook</button><button id="editMode" disabled aria-pressed="false">✎ Edit play</button></div>
 <div id="drillModes"><label class="camera">CAMERA<select id="labCam"></select></label><button id="practiceOpen" disabled>QB practice</button><button id="skillOpen">Skill drills</button><button id="compareOpen" hidden>Compare A / B</button></div>
@@ -37,7 +37,7 @@
 <details><summary>My progress</summary><p id="guestNote">Saved on this browser. Three consecutive correct answers at your earned level promote you. Next rep returns to that level. Retries and optional hints are unscored.</p><div id="records"></div><button id="wipe">Reset guest progress</button></details>
 </div></div></dialog>
 <dialog id="practice" aria-labelledby="practiceTitle">
-<div class="prHead"><div><small>PLAY LAB / 15</small><h2 id="practiceTitle">Read the defense</h2></div><button id="prExit">Back to lab</button></div>
+<div class="prHead"><div><small>PLAY LAB / 16</small><h2 id="practiceTitle">Read the defense</h2></div><button id="prExit">Back to lab</button></div>
 <label class="camera">CAMERA<select id="prCam"></select></label><div class="prSetup">
 <label>POSITION<select id="prRole"><option value="qb">Quarterback</option><option value="rb">Running back</option><option value="lb">Linebacker</option></select></label>
 <label>PACE<select id="prPace"><option value="freeze">Freeze read</option><option value="slow">Half speed</option><option value="live">Real time</option></select></label>
@@ -62,7 +62,15 @@
 <div id="prVerdict" role="status"></div>
 <div id="prAdvice"></div>
 <label>REPLAY A DECISION<select id="prAlt"></select></label>
-<p id="prExplain"></p>
+<p id="prExplain"></p><div id="filmCoach">
+<strong>Replay coach</strong>
+<div class="coachKeys"><button>Show cue</button><button>Coverage</button><button>Pressure</button><button>Separation</button></div>
+<form id="askFilm"><input id="filmQuery" aria-label="Ask about this replay" placeholder="How open was Y?" maxlength="150" autocomplete="off"><button>Ask</button></form>
+<small>Local replay rules · Questions aren’t saved</small>
+<div id="filmAnswer" role="status"></div>
+<div class="coachKeys"><button id="filmAngle">Behind QB</button><button id="filmCompare">Compare alternative</button></div>
+</div>
+
 </div>
 <details id="prHelp"><summary>How to practice</summary><p id="prCost"></p>
 <p>Watch the safeties and the rush. The yellow line is ten yards downfield. In Freeze read, use the time buttons to wait or rewind before committing. A throw leads the receiver in the direction they’re moving.</p>
@@ -221,4 +229,4 @@ nav button:last-child{margin:0}nav{display:grid;grid-template-columns:1fr 1fr;pa
 button,select{padding:0 5px}#go{width:auto;flex:1}body>.row:first-of-type{gap:4px}select{margin-top:2px}
 }
 </style>
-<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="stadium.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><link rel="stylesheet" href="designer.css"><script src="variation.js"></script><script src="designer.js"></script><script src="experiment.js"></script><link rel="stylesheet" href="compare.css"><script src="comparison.js"></script><script src="turf.js"></script><script src="compare.js"></script><link rel="stylesheet" href="practice.css"><script src="drill.js"></script><script src="practice.js"></script><link rel="stylesheet" href="school.css"><script src="skills.js"></script><script src="training.js"></script></html>
+<script src="coach.js"></script><script src="players.js"></script><script src="playbook.js"></script><script src="stadium.js"></script><script src="lab.js"></script><script src="guide.js"></script><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="overlays.css"><script src="analysis.js"></script><script src="overlays.js"></script><script src="scenarios.js"></script><link rel="stylesheet" href="experiment.css"><script src="engine.js"></script><link rel="stylesheet" href="designer.css"><script src="variation.js"></script><script src="designer.js"></script><script src="experiment.js"></script><link rel="stylesheet" href="compare.css"><script src="comparison.js"></script><script src="turf.js"></script><script src="compare.js"></script><link rel="stylesheet" href="practice.css"><script src="drill.js"></script><script src="evidence.js"></script><script src="practice.js"></script><link rel="stylesheet" href="school.css"><script src="skills.js"></script><script src="training.js"></script></html>

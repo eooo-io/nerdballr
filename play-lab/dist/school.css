@@ -20,3 +20,10 @@
 .school h3{font-size:16px}
 .school select{font-size:14px}
 }
+#filmCoach{border-top:1px solid #40505a;padding-top:12px}
+.coachKeys,#askFilm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#practice .coachKeys button{font-size:13px;padding:4px 7px;min-height:44px}
+#filmQuery{flex:4;min-width:0;background:#101e27;color:white;font:16px system-ui;border:1px solid #435866;padding:8px;border-radius:9px}
+#filmAnswer{color:#d8f6cd;line-height:1.55;font-size:14px}
+#filmCoach small{display:block;color:#aabfca;margin:8px 0}
+@media(min-width:851px){#practice .prField{position:sticky;top:0}}
