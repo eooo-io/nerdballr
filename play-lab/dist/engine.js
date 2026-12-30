@@ -24,13 +24,15 @@ function frameAt(trace,seconds){
  return trace.frames[Math.min(trace.frames.length-1,Math.max(0,Math.round(seconds*trace.hz+1e-9)))]
 }
 function simulate(config){
- const {version,seed,play,defense,paths,release=2.24,aimOffset=0,disguise=false,target=8}=structuredClone(config)
+ const {version,seed,play,defense,paths,release=2.24,aimOffset=0,disguise=false,target=8,decision={}}=structuredClone(config)
  if(version!==1||!Number.isSafeInteger(seed)||!['Flood','Inside zone'].includes(play)||
     !['Cover 3','Man free','Cover 0'].includes(defense)||paths.length!==22||
     !Number.isFinite(release)||release<.6||release>3.1||!Number.isFinite(aimOffset))throw Error('Unsupported pilot input')
  let state=seed>>>0
  const random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
  const run=play==='Inside zone'
+ const {action,at=Infinity,lane,read,fake=false}=decision
+ let scrambling=false
  if(!run&&(!Number.isInteger(target)||target<6||target>10||paths[target].blocking))throw Error('Choose an eligible receiver')
  const events=[],frames=[]
  let players=paths.map((plan,id)=>({
@@ -59,7 +61,7 @@ function simulate(config){
  record(0)
  for(let tick=1;tick<=4*Hz&&!dead;tick++){
    const qb=players[5]
-   const holding=owner===5||tick<20
+   const holding=(owner===5&&!scrambling)||tick<20
    // One blocker per rusher. Engagement ends permanently after the shed tick.
    const occupied=new Set()
    for(const [id,b] of blocks){
@@ -85,19 +87,29 @@ function simulate(config){
      if(id<5||a.plan.protect!=null){
        const block=[...blocks].find(([,b])=>b.guard===id)
        goal=block?plus(players[block[0]].p,[0,-.8]):a.plan.protect!=null?plus(players[a.plan.protect].p,[0,-.8]):route(a)
-       if(block)cap=run?2:1.2
+       if(block)cap=run||fake&&tick<=44?2:1.2
      }else if(id===5){
-       goal=a.plan.custom?route(a):run?(tick<=54?[0,-3.8]:[-3,-5]):[0,-7.5]
-     }else if(id===10&&run&&holding){
+       if(scrambling){goal=[action==='left'?-10:10,6];cap=7}
+       else if(fake&&tick<=44)goal=[0,-3.8]
+       else goal=a.plan.custom?route(a):run?(tick<=54?[0,-3.8]:[-3,-5]):[0,-7.5]
+     }else if(id===10&&(run||fake&&tick<=44)&&holding){
        goal=[0,-3.8]
      }else if(id<11){
-       if(id===10&&run&&!a.plan.custom)a.next=Math.max(a.next,3)
+       if(id===10&&run&&lane!=null&&tick>at){
+         return move(a,[lane*(a.p[1]<1?4.5:8),a.p[1]<1?1:18],cap)
+       }
+       if(id===10&&(run||fake&&tick<=44)&&!a.plan.custom)a.next=Math.max(a.next,3)
        goal=route(a)
      }else if(tick<=a.reaction){
        goal=a.p
      }else if(blocks.has(id)){
        const guard=players[blocks.get(id).guard]
-       goal=plus(guard.p,[0,run?1.1:.4]);cap=1.1
+       goal=plus(guard.p,[0,run||fake&&tick<=44?1.1:.4]);cap=1.1
+     }else if(id===18&&read&&tick>at&&tick<=at+42){
+       // The linebacker commits to the learner's first step before recovering.
+       goal=read==='run'?players[10].p:read==='fake'?[5,6]:[0,12]
+     }else if(scrambling&&tick>at+a.reaction){
+       goal=plus(qb.p,qb.v,.2)
      }else if(owner>=6&&owner<11&&tick>events.findLast(e=>e.type==='catch'||e.type==='handoff').tick+a.reaction){
        const runner=players[owner]
        goal=plus(runner.p,runner.v,Math.min(.5,dist(a.p,runner.p)/14))
@@ -130,16 +142,24 @@ function simulate(config){
      const k=tick/20
      ball=[...players[5].p.map((x,j)=>snap[j]+(x-snap[j])*k),.4+k]
    }else{
+     if(fake&&tick===44)emit(tick,'fake',5,'QB kept the ball through the mesh')
      if(tick===20){owner=5;ball=[...players[5].p,1.4];emit(tick,'snap',5,'QB received snap')}
      if(owner!=null)ball=[...players[owner].p,1.4]
      const contact=owner==null?null:players.slice(11).find(a=>!blocks.has(a.id)&&dist(a.p,ball)<1.05)
      if(Math.abs(ball[0])>=26+2/3)finish(tick,'out',owner,'Crossed the sideline')
-     else if(contact)finish(tick,owner===5?'sack':'tackle',contact.id,'Reached the ball carrier')
+     else if(contact)finish(tick,owner===5&&(!scrambling||ball[1]<0)?'sack':'tackle',contact.id,'Reached the ball carrier')
      else if(run&&owner===5&&tick>=44&&dist(players[5].p,players[10].p)<.68){
        owner=10;ball=[...players[10].p,1.4];emit(tick,'handoff',10,'Back reached the exchange point')
      }else if(run&&owner===5&&tick>68){
        finish(tick,'missed-exchange',5,'Back missed the exchange')
-     }else if(!run&&tick===releaseTick&&owner===5){
+     }else if(!run&&tick===releaseTick&&owner===5&&action==='away'){
+       owner=null
+       flight={start:tick,from:ball.slice(0,2),to:[30,4],duration:62,discard:true}
+       emit(tick,'discard',5,'Threw toward the sideline')
+     }else if(!run&&tick===releaseTick&&owner===5&&(action==='left'||action==='right')){
+       scrambling=true
+       emit(tick,'scramble',5,'Tucked the ball')
+     }else if(!run&&tick===releaseTick&&owner===5&&action!=='hold'){
        const receiver=players[target]
        const duration=Math.max(22,Math.round(dist(receiver.p,players[5].p)*Hz/23))
        const to=plus(receiver.p,receiver.v,duration*dt)
@@ -151,8 +171,8 @@ function simulate(config){
        const k=(tick-flight.start)/flight.duration
        ball=[...plus(flight.from,delta(flight.to,flight.from),k),1.4+14*k*(1-k)]
        const pick=players.slice(11).find(a=>ball[2]<=2.6&&dist(a.p,ball)<.8)
-       if(Math.abs(ball[0])>=26+2/3)finish(tick,'out',null,'Throw crossed the sideline')
-       else if(pick){
+       if(Math.abs(ball[0])>=26+2/3)finish(tick,flight.discard?'throwaway':'out',null,'Throw crossed the sideline')
+       else if(pick&&!flight.discard){
          owner=pick.id;ball=[...pick.p,1.4];finish(tick,'interception',pick.id,'Defender reached the low throw')
        }else if(k>=1){
          if(dist(players[target].p,ball)<=1.4){

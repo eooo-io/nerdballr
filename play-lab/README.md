@@ -4,6 +4,14 @@ This directory contains the parallel, buildless tactical frontend on the `play-l
 
 From this directory, run `python3 -m http.server 8080 --directory dist` and open [localhost](http://localhost:8080). Run `node tests/scenarios.cjs` to check the available matchups and analysis rules.
 
+## v13 decision practice
+
+Open QB practice. These are separate, repeatable drills with standard formations, independent of edits in the lab. Change the audible, mark a defender if desired and snap. Freeze read stops at 1.20 s for the QB. Step in 0.05 s increments or go live. Tap an eligible receiver or use keys 1–5. Keys 6–8 scramble left, scramble right or throw away. Try half speed or real time for a deadline. A throwaway assumes a legal discard.
+
+After the play, review the release, rush and result. Alternatives use the same defense and seed. Timing comparisons sample a quarter second on either side when possible. The four-second model can end before a play resolves. Retry preserves the look and New rep changes it. Running back and linebacker drills pause at the decision limit to allow a choice.
+
+Run `node tests/drill.cjs` from this directory.
+
 ## v12 synchronized comparison
 
 In Simulation or Edit play, open **Compare A / B**. Choose the original setup, current draft or any two local saves for this play. The original uses the current defensive call, disguise and release, with no roster edits. For an untouched Flood play, B offers a timing example. Editing release times here affects only the comparison. **Pin current as A** keeps a snapshot of the lab draft for this play until unpinned or reloaded. Go back to the lab, change an assignment or defense and reopen Compare.
